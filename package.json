@@ -1,0 +1,9 @@
+{
+  "name": "badminton-board",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "@upstash/redis": "^1.41.0"
+  }
+}

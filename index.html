@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배드민턴 게임 보드</title>
+<meta name="description" content="배드민턴 클럽용 게임 보드. 상단 사용법 버튼으로 이용 가이드를 볼 수 있다. 코트 5면과 대기열 5개, 미배정 그룹 사이로 사람 이름표를 끌어다 놓으며 게임 순서를 관리한다. 초록 코트 그림 위에 이름표가 놓이고, 대기열을 통째로 코트에 끌면 인원이 교체된다. 여러 기기에서 실시간으로 같은 판을 본다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ee,#121513);--ink:light-dark(#17201a,#edf1ec);--mute:light-dark(#5d665f,#9aa59d);
+--panel:light-dark(#ffffff,#1c211e);--line:light-dark(#dcdad2,#323a35);
+--court:light-dark(#2d7a57,#22664a);--court2:light-dark(#276b4c,#1d5a41);
+--chip:light-dark(#ffffff,#f2f4f1);--chipink:#17201a;
+--hi:#f2b51f;--warn:#e0452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px 4px}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.stat{color:var(--mute);font-size:14px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.pill.live::before{background:#2fb36b}.pill.warn::before{background:var(--warn)}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:16px;padding:8px 16px 24px;align-items:start}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0;font-weight:800}
+.courts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.court{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;transition:outline-color .1s;outline:3px solid transparent;outline-offset:-1px}
+.court.over,.queue.over,.unas.over{outline-color:var(--hi)}
+.ch{display:flex;align-items:center;gap:8px;margin:0 2px 6px}
+.cnt{font-size:13px;color:var(--mute);font-weight:700}
+.cnt.full{color:var(--court)}.cnt.bad{color:var(--warn)}
+.end{margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;min-height:32px;cursor:pointer}
+.end:hover{border-color:var(--ink)}
+.pitch{position:relative;aspect-ratio:1340/610;border-radius:8px;overflow:hidden;background:var(--court)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.half{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:6px 8%}
+.half.l{left:0}.half.r{right:0}
+.half .chip,.half .slot{width:100%}
+.slot{height:38px;border:2px dashed rgba(255,255,255,.35);border-radius:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 12px;border-radius:10px;background:var(--chip);color:var(--chipink);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.side{display:grid;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.hint{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.queues{display:grid;gap:6px}
+.queue{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;align-items:center;border-radius:10px;outline:3px solid transparent}
+.qh{height:44px;border-radius:10px;background:var(--court);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:800;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.qh small{font-weight:700;font-size:12px;opacity:.8}
+.qh.empty{background:transparent;color:var(--mute);border:2px dashed var(--line);cursor:default}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.qs .chip{width:100%;padding:0 6px;font-size:14px;border:1px solid var(--line)}
+.qs .slot{border-color:var(--line)}
+.unas{min-height:120px;border-radius:14px;outline:3px solid transparent;outline-offset:-1px}
+.ul{display:flex;flex-wrap:wrap;gap:6px}
+.ul .chip{border:1px solid var(--line)}
+.empty-note{color:var(--mute);font-size:14px;padding:8px 0}
+form.add{display:flex;gap:6px;margin:0 0 10px}
+form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.btn{height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:800;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghostb{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:var(--warn);color:#fff}
+.uh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.uh .end{font-size:12px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.lifting{opacity:.25}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;box-shadow:0 10px 24px rgba(0,0,0,.3);transform-origin:center}
+.ghost.chip{cursor:grabbing}
+.shake{animation:sh .36s}
+@keyframes sh{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.court.shake,.queue.shake{outline-color:var(--warn)!important}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ovl.on{display:flex}
+.sheet{background:var(--panel);border-radius:16px;padding:18px;width:min(380px,100%);display:grid;gap:12px}
+.sheet input{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap}.sheet .row .btn{flex:1}
+.gate{position:fixed;inset:0;z-index:80;background:var(--court);display:flex;align-items:center;justify-content:center;padding:16px}.gate.off{display:none}.gate input{text-align:center;letter-spacing:.4em;font-size:22px}
+.qh.part{background:var(--mute)}
+.help{height:36px;padding:0 14px;font-size:14px}
+.guide{width:min(560px,100%);max-height:min(88vh,760px);grid-template-rows:auto minmax(0,1fr);padding:0;gap:0;overflow:hidden}
+.gh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}.gh h2{font-size:20px}.gh .btn{height:38px}
+.gb{overflow-y:auto;padding:4px 18px 20px;font-size:15px}
+.gb h3{font-size:16px;margin:18px 0 6px;font-weight:800}
+.gb p{margin:0 0 6px}.gb ul{margin:0;padding-left:18px}.gb li{margin-bottom:4px}
+.note{color:var(--mute);font-size:14px}
+.map{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto;gap:6px;font-size:13px}
+.map div{border-radius:10px;padding:10px;display:grid;gap:2px}.map b{font-size:14px}
+.m1{grid-row:span 2;background:var(--court);color:#fff;align-content:center}
+.m2{background:var(--bg);border:1px solid var(--line)}.m3{background:var(--bg);border:1px solid var(--line)}
+.flow{display:grid;gap:6px;margin:4px 0 8px;counter-reset:f}
+.flow p{counter-increment:f;position:relative;padding-left:34px;margin:0;min-height:26px;padding-top:1px}
+.flow p::before{content:counter(f);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--court);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.tag{background:var(--court);color:#fff;border-radius:6px;padding:1px 6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.ro .chip,.ro .qh{cursor:default}
+@media(max-height:480px){header{padding-top:6px}h1{font-size:20px}.half{gap:4px}.slot,.chip{height:32px;font-size:14px}.qh{height:36px}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.ghost{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>배드민턴 게임 보드</h1>
+  <span class="stat" id="stat"></span>
+  <span class="pill" id="pill">연결 중…</span>
+  <button class="btn ghostb help" id="helpBtn" type="button">사용법</button>
+</header>
+<main id="board">
+  <section>
+    <div class="courts" id="courts"></div>
+  </section>
+  <aside class="side">
+    <div class="box">
+      <h2>대기열</h2>
+      <p class="hint">4명이 찬 대기열의 초록 이름표를 코트로 끌면 통째로 들어가고, 코트에 있던 인원은 미배정으로 돌아가요.</p>
+      <div class="queues" id="queues"></div>
+    </div>
+    <div class="box unas" id="unas" data-zone="u">
+      <div class="uh"><h2>미배정</h2><span class="cnt" id="ucnt"></span></div>
+      <form class="add" id="addForm" autocomplete="off">
+        <input id="addName" maxlength="60" placeholder="이름 추가 (쉼표로 여러 명)" aria-label="추가할 이름">
+        <button class="btn" type="submit">추가</button>
+      </form>
+      <div class="ul" id="ulist"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="ovl" id="ovl">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+    <h2 id="eTitle">이름 수정</h2>
+    <div class="stat" id="eWhere"></div>
+    <input id="eName" maxlength="12" aria-label="이름">
+    <div class="row">
+      <button class="btn del" id="eDel" type="button">삭제</button>
+      <button class="btn ghostb" id="eCancel" type="button">닫기</button>
+      <button class="btn" id="eSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+<div class="ovl" id="helpOvl">
+  <div class="sheet guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <div class="gh"><h2 id="gTitle">사용법</h2><button class="btn ghostb" id="helpClose" type="button" aria-label="닫기">닫기</button></div>
+    <div class="gb">
+      <h3>화면 구성</h3>
+      <div class="map">
+        <div class="m1"><b>코트 1~5</b><span>코트마다 4명</span></div>
+        <div class="m2"><b>대기열 1~5</b><span>대기열마다 4명</span></div>
+        <div class="m3"><b>미배정</b><span>인원 제한 없음</span></div>
+      </div>
+      <h3>사람 옮기기</h3>
+      <p>이름표를 누른 채 원하는 코트, 대기열, 미배정으로 끌어다 놓으면 돼요. 손가락이나 마우스 모두 돼요.</p>
+      <p class="note">자리가 꽉 찬 곳(4명)에 놓으면 화면이 흔들리고 이름표가 원래 자리로 돌아가요.</p>
+      <h3>대기열을 코트로 보내기</h3>
+      <div class="flow"><p>대기열 4명이 다 차면 <b class="tag">대기 1</b> 이름표가 초록색으로 바뀌어요</p><p>초록 이름표를 원하는 코트로 끌어다 놓기</p><p>대기열 4명이 코트로 들어가고, 코트에 있던 사람은 미배정으로 돌아가요</p></div>
+      <p class="note">4명이 안 찬 대기열(회색 이름표)은 코트에 들어갈 수 없어요.</p>
+      <h3>게임이 끝나면</h3>
+      <p>다음 대기열을 그 코트로 끌면 자동으로 교체돼요. 다음 팀이 없으면 코트에 있는 이름표를 미배정으로 하나씩 끌어내면 돼요.</p>
+      <h3>사람 추가, 수정, 삭제</h3>
+      <ul>
+        <li><b>추가</b>: 미배정 칸 입력창에 이름을 쓰고 추가를 눌러요. 쉼표로 여러 명을 한 번에 넣을 수 있어요. 새 사람은 미배정으로 들어가요.</li>
+        <li><b>수정, 삭제</b>: 이름표를 짧게 톡 누르면 창이 열려요. 삭제는 실수 방지를 위해 두 번 눌러야 돼요.</li>
+        <li>이름은 12자까지 쓸 수 있어요.</li>
+      </ul>
+      <h3>여럿이 함께 쓰기</h3>
+      <ul>
+        <li>누가 옮기든 모든 사람 화면에 바로 반영돼요.</li>
+        <li>오른쪽 위에 <b>실시간 공유 중</b>(초록 점)이 보이면 정상이에요. 빨간 점이 보이면 새로고침해 주세요.</li>
+        <li>두 사람이 동시에 같은 코트에 넣으면 먼저 넣은 사람만 들어가고, 늦은 쪽은 원래 자리로 돌아가요.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="gate" id="gate">
+  <form class="sheet" id="gateForm" autocomplete="off">
+    <h2>배드민턴 게임 보드</h2>
+    <div class="stat">비밀번호를 입력해 주세요</div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" aria-label="비밀번호">
+    <button class="btn" type="submit">들어가기</button>
+  </form>
+</div>
+
+<script>
+{
+const CAP=4,NC=5,NQ=5,LS='bdm-board-v1',MAXN=12;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validLoc=l=>l==='u'||/^[cq][1-5]$/.test(l);
+const locName=l=>l==='u'?'미배정':l[0]==='c'?`코트 ${l[1]}`:`대기 ${l[1]}`;
+
+let players=new Map(),mode='connecting',readOnly=false,drag=null,dirty=false,loadTimer=0;
+
+const list=loc=>[...players.values()].filter(p=>p.loc===loc).sort((a,b)=>a.ord-b.ord||(a.id<b.id?-1:1));
+
+const COURT_SVG=`<svg viewBox="0 0 1340 610" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5">
+<rect x="3" y="3" width="1334" height="604"/><line x1="0" y1="46" x2="1340" y2="46"/><line x1="0" y1="564" x2="1340" y2="564"/>
+<line x1="472" y1="0" x2="472" y2="610"/><line x1="868" y1="0" x2="868" y2="610"/>
+<line x1="76" y1="0" x2="76" y2="610"/><line x1="1264" y1="0" x2="1264" y2="610"/>
+<line x1="0" y1="305" x2="472" y2="305"/><line x1="868" y1="305" x2="1340" y2="305"/></g>
+<line x1="670" y1="0" x2="670" y2="610" stroke="#fff" stroke-width="9" stroke-dasharray="2 10"/></svg>`;
+
+const chip=p=>`<div class="chip" data-pid="${esc(p.id)}" tabindex="0"><span>${esc(p.name)}</span></div>`;
+
+function render(){
+  if(drag&&drag.started){dirty=true;return}
+  dirty=false;
+  let h='';
+  for(let i=1;i<=NC;i++){
+    const ps=list('c'+i),n=ps.length;
+    const slots=[0,1,2,3].map(k=>ps[k]?chip(ps[k]):'<div class="slot"></div>');
+    const extra=ps.slice(4).map(chip).join('');
+    h+=`<div class="court" data-zone="c${i}">
+      <div class="ch"><h2>코트 ${i}</h2><span class="cnt ${n>CAP?'bad':n===CAP?'full':''}">${n}/${CAP}${n>CAP?' 정원 초과':''}</span>
+</div>
+      <div class="pitch">${COURT_SVG}<div class="half l">${slots[0]}${slots[1]}</div><div class="half r">${slots[2]}${slots[3]}${extra}</div></div></div>`;
+  }
+  $('courts').innerHTML=h;
+  h='';
+  for(let i=1;i<=NQ;i++){
+    const ps=list('q'+i),n=ps.length;
+    h+=`<div class="queue" data-zone="q${i}">
+      <div class="qh ${n?(n<CAP?'part':''):'empty'}" ${n?`data-qdrag="q${i}"`:''}>대기 ${i}<small>${n}/${CAP}</small></div>
+      <div class="qs">${[0,1,2,3].map(k=>ps[k]?chip(ps[k]):'<div class="slot"></div>').join('')}${ps.slice(4).map(chip).join('')}</div></div>`;
+  }
+  $('queues').innerHTML=h;
+  const us=list('u');
+  $('ulist').innerHTML=us.length?us.map(chip).join(''):'<div class="empty-note">미배정 인원이 없어요.</div>';
+  $('ucnt').textContent=us.length+'명';
+  const inC=[...players.values()].filter(p=>p.loc[0]==='c').length,inQ=[...players.values()].filter(p=>p.loc[0]==='q').length;
+  $('stat').textContent=`전체 ${players.size}명 · 코트 ${inC} · 대기 ${inQ} · 미배정 ${us.length}`;
+  document.body.classList.toggle('ro',readOnly);
+}
+
+function setStatus(s){
+  const m={connecting:['연결 중…',''],slow:['연결이 지연되고 있어요','warn'],live:['실시간 공유 중','live'],local:['이 기기에만 저장 (공유 안 됨)','warn'],error:['연결이 끊겼어요. 새로고침해 주세요','warn'],ro:['보기 전용','warn']};
+  const [t,c]=m[s]||m.connecting;$('pill').textContent=t;$('pill').className='pill '+c;
+}
+let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
+
+function persistLocal(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify([...players.values()]))}catch{}}
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LS)||'[]');players=new Map(a.filter(p=>p&&p.id).map(p=>[p.id,{id:p.id,name:String(p.name||''),loc:validLoc(p.loc)?p.loc:'u',ord:+p.ord||0}]))}catch{}}
+
+// ---------- 서버 통신 ----------
+let pin='',ver=-1,pollT=0,busy=0;
+async function api(body){
+  const r=await fetch('/api/op',{method:'POST',headers:{'content-type':'application/json','x-pin':pin},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){lockOut();throw {code:'pin'}}
+  if(j.board)applyBoard(j.board);
+  if(!r.ok)throw {code:j.error||'err'};
+  return j;
+}
+function applyBoard(b){
+  if(!b||typeof b!=='object'||b.ver<ver)return;
+  ver=b.ver;
+  const m=new Map();
+  for(const [id,v] of Object.entries(b.players||{}))m.set(id,{id,name:String(v.name??'').slice(0,MAXN)||'이름 없음',loc:validLoc(v.loc)?v.loc:'u',ord:+v.ord||0});
+  players=m;render();
+}
+const ERR={full:'방금 다른 사람이 먼저 채웠어요',short:'대기열이 4명 다 차야 코트에 들어갈 수 있어요',busy:'다른 사람이 옮기는 중이에요. 다시 시도해 주세요',gone:'이미 삭제된 사람이에요',name:'이름을 확인해 주세요'};
+const errMsg=e=>ERR[e?.code]||'저장하지 못했어요. 다시 시도해 주세요';
+// changes: [{id, name?, loc?, ord?, isNew?, del?}] — 화면에 먼저 반영하고 서버 결과로 덮어씀
+async function save(changes){
+  for(const c of changes){
+    if(c.del)players.delete(c.id);
+    else{const {isNew,del,...d}=c;players.set(c.id,{...(players.get(c.id)||{loc:'u',ord:0,name:''}),...d})}
+  }
+  render();
+  const adds=changes.filter(c=>c.isNew),dels=changes.filter(c=>c.del),ren=changes.filter(c=>!c.isNew&&!c.del&&c.name!=null),mv=changes.filter(c=>!c.isNew&&!c.del&&c.loc);
+  busy++;
+  try{
+    if(adds.length)await api({op:'add',people:adds.map(c=>({id:c.id,name:c.name}))});
+    for(const c of dels)await api({op:'del',id:c.id});
+    for(const c of ren)await api({op:'rename',id:c.id,name:c.name});
+    if(mv.length)await api({op:'move',ids:mv.map(c=>c.id),to:mv[0].loc});
+  }catch(e){if(e.code!=='pin'){toast(errMsg(e));refresh()}}
+  finally{busy--}
+}
+const now=()=>Date.now();
+function moveMany(ids,loc){const t=now();return ids.map((id,i)=>({id,loc,ord:t+i}))}
+
+// ---------- 추가 / 수정 / 삭제 ----------
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const raw=$('addName').value.split(/[,\n，]/).map(s=>s.trim()).filter(Boolean);
+  if(!raw.length)return;
+  const ok=[],long=[];
+  for(const n of raw){if(n.length>MAXN)long.push(n);else ok.push(n)}
+  const t=now();
+  if(ok.length)save(ok.map((name,i)=>({id:'p'+t.toString(36)+Math.random().toString(36).slice(2,7)+i,name,loc:'u',ord:t+i,isNew:true})));
+  if(long.length)toast(`${MAXN}자 넘는 이름은 빼고 ${ok.length}명 추가했어요`);else toast(`${ok.length}명 추가했어요`);
+  $('addName').value=long.join(', ');
+});
+
+let editId=null,delArmed=false;
+function openEdit(id){
+  const p=players.get(id);if(!p)return;
+  if(readOnly){toast('보기 전용이라 바꿀 수 없어요');return}
+  editId=id;delArmed=false;$('eDel').textContent='삭제';
+  $('eName').value=p.name;$('eWhere').textContent='현재 위치: '+locName(p.loc);
+  $('ovl').classList.add('on');setTimeout(()=>$('eName').focus(),30);
+}
+function closeEdit(){$('ovl').classList.remove('on');editId=null}
+$('eCancel').onclick=closeEdit;
+$('ovl').addEventListener('pointerdown',e=>{if(e.target===$('ovl'))closeEdit()});
+function doSave(){
+  const p=players.get(editId);if(!p)return closeEdit();
+  const n=$('eName').value.trim();
+  if(!n){toast('이름을 입력해 주세요');return}
+  if(n!==p.name)save([{id:p.id,name:n}]);
+  closeEdit();
+}
+$('eSave').onclick=doSave;
+$('eName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave()}if(e.key==='Escape')closeEdit()});
+$('eDel').onclick=()=>{
+  if(!delArmed){delArmed=true;$('eDel').textContent='한 번 더 누르면 삭제';return}
+  const p=players.get(editId);if(p){save([{id:p.id,del:true}]);toast(`${p.name} 삭제했어요`)}
+  closeEdit();
+};
+
+// ---------- 드래그 앤 드롭 (마우스·터치 공통) ----------
+const board=$('board');
+board.addEventListener('pointerdown',e=>{
+  if(e.button>0||drag)return;
+  const h=e.target.closest('[data-pid],[data-qdrag]');if(!h)return;
+  drag={el:h,pid:h.dataset.pid,q:h.dataset.qdrag,x0:e.clientX,y0:e.clientY,started:false,pointerId:e.pointerId,zone:null};
+});
+function startDrag(){
+  if(readOnly){drag=null;toast('보기 전용이라 옮길 수 없어요');return}
+  const src=drag.q?drag.el.closest('.queue'):drag.el;
+  const r=src.getBoundingClientRect();
+  const g=src.cloneNode(true);g.classList.add('ghost');g.removeAttribute('data-zone');
+  Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  if(drag.q)g.style.background='var(--panel)';
+  document.body.appendChild(g);
+  src.classList.add('lifting');
+  Object.assign(drag,{started:true,ghost:g,src,ox:drag.x0-r.left,oy:drag.y0-r.top,r,from:drag.pid?players.get(drag.pid)?.loc:drag.q});
+}
+function zoneAt(x,y){
+  const z=document.elementFromPoint(x,y)?.closest('[data-zone]');
+  if(!z)return null;
+  if(drag.q&&z.dataset.zone[0]!=='c')return null;
+  return z;
+}
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(!drag.started){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7)return;startDrag();if(!drag)return}
+  e.preventDefault();
+  drag.ghost.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0}px) scale(1.05)`;
+  const z=zoneAt(e.clientX,e.clientY);
+  if(z!==drag.zone){drag.zone?.classList.remove('over');z?.classList.add('over');drag.zone=z}
+  if(e.clientY<60)scrollBy(0,-14);else if(e.clientY>innerHeight-60)scrollBy(0,14);
+},{passive:false});
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.addEventListener('animationend',()=>el.classList.remove('shake'),{once:true});try{navigator.vibrate?.(60)}catch{}}
+function finish(back){
+  const d=drag;drag=null;
+  d.zone?.classList.remove('over');
+  const done=()=>{d.ghost.remove();d.src.classList.remove('lifting');if(dirty)render()};
+  if(back&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    d.ghost.style.transition='transform .22s ease-out';d.ghost.style.transform='translate(0,0)';
+    setTimeout(done,230);
+  }else done();
+}
+addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(!drag.started){const pid=drag.pid;drag=null;if(pid)openEdit(pid);return}
+  const z=zoneAt(e.clientX,e.clientY),to=z?.dataset.zone;
+  if(drag.pid){
+    const p=players.get(drag.pid);
+    if(!p||!to||to===p.loc)return finish(true);
+    if(to!=='u'&&list(to).length>=CAP){shake(z);toast(`${locName(to)}는 이미 ${CAP}명이에요`);return finish(true)}
+    finish(false);dropChip(p,to);return;
+  }
+  // 대기열 → 코트 교체
+  if(!to)return finish(true);
+  const qn=drag.q;
+  if(list(qn).length<CAP){shake(drag.src);toast(`대기열이 ${CAP}명 다 차야 코트에 들어갈 수 있어요`);return finish(true)}
+  finish(false);dropQueue(qn,to);
+});
+
+// ---------- 코트/대기열 넣기: 서버가 정원을 확인 (동시에 넣어도 한 명만 성공) ----------
+function rejected(to,msg){render();shake(document.querySelector(`[data-zone="${to}"]`));toast(msg)}
+async function dropChip(p,to){
+  if(to==='u')return save(moveMany([p.id],to));
+  players.set(p.id,{...p,loc:to,ord:now()});render();
+  busy++;
+  try{await api({op:'move',ids:[p.id],to})}
+  catch(e){if(e.code!=='pin'){await refresh();rejected(to,errMsg(e))}}
+  finally{busy--}
+}
+async function dropQueue(qn,to){
+  const qm=list(qn).slice(0,CAP).map(p=>p.id),cm=list(to).map(p=>p.id);
+  for(const c of [...moveMany(cm,'u'),...moveMany(qm,to)])players.set(c.id,{...players.get(c.id),...c});
+  render();busy++;
+  try{await api({op:'swap',q:qn,to});toast(`대기 ${qn[1]} → ${locName(to)} 투입`)}
+  catch(e){if(e.code!=='pin'){await refresh();rejected(qn,errMsg(e))}}
+  finally{busy--}
+}
+board.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-pid]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEdit(c.dataset.pid)}});
+
+// ---------- 데이터 연결 ----------
+render();
+const helpOvl=$('helpOvl');
+const openHelp=()=>{helpOvl.classList.add('on');$('helpClose').focus()},closeHelp=()=>{helpOvl.classList.remove('on');$('helpBtn').focus()};
+$('helpBtn').onclick=openHelp;$('helpClose').onclick=closeHelp;
+helpOvl.addEventListener('pointerdown',e=>{if(e.target===helpOvl)closeHelp()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOvl.classList.contains('on'))closeHelp()});
+const PK='bdm-pin';
+async function refresh(){
+  try{
+    const r=await fetch('/api/state?v='+ver,{headers:{'x-pin':pin},cache:'no-store'});
+    if(r.status===401)return lockOut();
+    if(r.status===204){setStatus('live');return}
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    if(!busy&&!(drag&&drag.started))applyBoard(j.board);else if(j.board.ver>ver)dirtyRemote=j.board;
+    setStatus('live');
+  }catch{setStatus('slow')}
+}
+let dirtyRemote=null;
+function loop(){clearTimeout(pollT);if(!pin)return;pollT=setTimeout(async()=>{if(!document.hidden){await refresh();if(dirtyRemote&&!busy&&!(drag&&drag.started)){applyBoard(dirtyRemote);dirtyRemote=null}}loop()},2000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin){refresh();loop()}});
+function lockOut(){pin='';try{localStorage.removeItem(PK)}catch{}clearTimeout(pollT);$('gate').classList.remove('off');setTimeout(()=>$('pin').focus(),50)}
+async function tryPin(p){
+  const r=await fetch('/api/state',{headers:{'x-pin':p},cache:'no-store'}).catch(()=>null);
+  if(!r){toast('서버에 연결할 수 없어요');return false}
+  if(r.status===401)return false;
+  if(!r.ok){toast('서버 설정이 아직 끝나지 않았어요');return false}
+  pin=p;try{localStorage.setItem(PK,p)}catch{}
+  const j=await r.json();ver=-1;applyBoard(j.board);setStatus('live');
+  $('gate').classList.add('off');loop();return true;
+}
+$('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=$('pin').value;
+  if(!(await tryPin(v))){shake($('gateForm'));$('pin').value='';toast('비밀번호가 맞지 않아요')}
+});
+setStatus('connecting');
+let saved='';try{saved=localStorage.getItem(PK)||''}catch{}
+if(saved)tryPin(saved).then(ok=>{if(!ok)lockOut()});else setTimeout(()=>$('pin').focus(),50);
+}
+</script>
+</body>
+</html>
