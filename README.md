@@ -6,8 +6,9 @@
 - `index.html`: 화면 (프레임워크 없음)
 - `api/state.js`: 보드 상태 조회 (2초 간격 폴링, 바뀐 게 없으면 204)
 - `api/op.js`: 추가·수정·삭제·이동·대기열 교체. 서버 잠금 안에서 정원(4명)을 검사
-- `lib/board.js`: Upstash Redis 연결, 잠금, 첫 실행 시 테스트 인원 40명 생성
+- `lib/board.js`: Upstash Redis 연결, 잠금, 명단 초기화
 
 ## 설정
 - Vercel 프로젝트에 Upstash Redis(Marketplace)를 연결하면 `KV_REST_API_URL`, `KV_REST_API_TOKEN`이 자동으로 들어온다.
-- `BOARD_PIN` 환경변수로 접속 비밀번호를 바꾼다. 없으면 `0000`.
+- `BOARD_PIN`: 접속 비밀번호. 없으면 `0000`.
+- `BOARD_MEMBERS`: 회원 명단(쉼표 구분). 값을 바꾸면 다음 접속 때 보드가 새 명단으로 초기화된다(모두 미배정). 없으면 테스트 인원 사람1~40.
