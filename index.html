@@ -210,6 +210,43 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .xbtn:focus{outline:none}.xbtn:focus-visible{background:var(--bg);box-shadow:0 0 0 3px var(--hi)}
 #aRow .btn{flex:1}
 .queue.moved{background:rgba(242,181,31,.16);outline-color:var(--hi);transition:background .3s}
+/* 비밀번호 화면 */
+.gate{background:radial-gradient(120% 90% at 50% 0%,#2a7d57 0%,#18573c 45%,#0d3324 100%);overflow:hidden;color:#fff}
+.gate .gcourt{position:absolute;inset:-4%;width:108%;height:108%;opacity:.09;transform:rotate(-8deg) scale(1.08)}
+.gate .glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
+.gate .g1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:rgba(242,181,31,.18)}
+.gate .g2{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:rgba(120,220,170,.16)}
+.gcard{position:relative;display:grid;gap:22px;justify-items:center;width:min(360px,100%);padding:30px 26px 26px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.ghead{display:grid;justify-items:center;gap:6px;text-align:center}
+.shuttle{width:46px;height:58px;margin-bottom:4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.gclub{font-size:12px;font-weight:800;letter-spacing:.3em;color:#f2d27a;padding-left:.3em}
+.gcard h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.gsub{margin:2px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
+.dots{display:flex;gap:16px;margin-top:14px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.65);transition:background .15s,transform .15s,border-color .15s}
+.dots i.on{background:#fff;border-color:#fff;transform:scale(1.1)}
+.dots.bad i{border-color:#ff8a73;background:#ff8a73}
+.dots.ok i{border-color:#f2b51f;background:#f2b51f}
+#pin{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+.keypad button{width:72px;height:72px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:600;font-size:28px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .12s,transform .08s}
+.keypad button:active{background:rgba(255,255,255,.3);transform:scale(.94)}
+@media (hover:hover){.keypad button:hover{background:rgba(255,255,255,.18)}}
+.keypad .kfn{background:transparent;border-color:transparent;font-size:24px}
+.keypad .kok{font-size:16px;font-weight:800;background:#f2b51f;color:#17201a;border-color:#f2b51f}
+.keypad .kok:active{background:#ffd35a}
+.gcard.shake{animation:sh .36s}
+@media (max-height:560px) and (orientation:landscape){
+  .gcard{grid-template-columns:auto auto;align-items:center;gap:8px 44px;width:auto;padding:20px 32px}
+  .shuttle{width:36px;height:46px}
+  .gcard h2{font-size:21px}
+  .keypad{grid-template-columns:repeat(3,58px);gap:8px 16px}
+  .keypad button{width:58px;height:58px;font-size:23px}
+  .keypad .kok{font-size:14px}
+}
+@media (max-height:380px) and (orientation:landscape){.keypad{grid-template-columns:repeat(3,52px);gap:6px 14px}.keypad button{width:52px;height:52px}.gcard{padding:14px 26px}}
+@media (prefers-reduced-motion:reduce){.shuttle{animation:none}}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -337,11 +374,23 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="gate" id="gate">
-  <form class="sheet" id="gateForm" autocomplete="off">
-    <h2>배드민턴 게임 보드</h2>
-    <div class="stat">비밀번호를 입력해 주세요</div>
-    <input id="pin" type="password" inputmode="numeric" maxlength="8" aria-label="비밀번호">
-    <button class="btn" type="submit">들어가기</button>
+  <svg class="gcourt" viewBox="0 0 1340 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><rect x="2" y="2" width="1336" height="606"/><line x1="2" y1="46" x2="1338" y2="46"/><line x1="2" y1="564" x2="1338" y2="564"/><line x1="76" y1="2" x2="76" y2="608"/><line x1="1264" y1="2" x2="1264" y2="608"/><line x1="472" y1="2" x2="472" y2="608"/><line x1="868" y1="2" x2="868" y2="608"/><line x1="76" y1="305" x2="472" y2="305"/><line x1="868" y1="305" x2="1264" y2="305"/><line x1="670" y1="2" x2="670" y2="608" stroke-dasharray="10 10"/></g></svg>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <form class="gcard" id="gateForm" autocomplete="off">
+    <div class="ghead">
+      <svg class="shuttle" viewBox="0 0 64 80" aria-hidden="true"><path d="M14 8 L50 8 L42 52 L22 52 Z" fill="rgba(255,255,255,.92)"/><path d="M22 8 L27 52 M32 8 L32 52 M42 8 L37 52 M17 24 L47 24 M19 38 L45 38" stroke="rgba(31,107,74,.35)" stroke-width="1.6" fill="none"/><path d="M20 52 H44 V58 A12 12 0 0 1 20 58 Z" fill="#f2b51f"/></svg>
+      <div class="gclub">서현클럽</div>
+      <h2>배드민턴 게임 보드</h2>
+      <p class="gsub" id="gsub">입장 비밀번호 4자리를 눌러 주세요</p>
+      <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <input id="pin" type="password" inputmode="none" maxlength="8" aria-label="비밀번호" readonly tabindex="-1">
+    </div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" class="kfn" aria-label="지우기">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="kfn kok" aria-label="들어가기">입장</button>
+    </div>
   </form>
 </div>
 
@@ -806,7 +855,7 @@ async function refresh(){
 let dirtyRemote=null;
 function loop(){clearTimeout(pollT);if(!pin)return;pollT=setTimeout(async()=>{if(!document.hidden){await refresh();if(dirtyRemote&&!busy&&!(drag&&drag.started)){applyBoard(dirtyRemote);dirtyRemote=null}}loop()},2000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin){refresh();loop()}});
-function lockOut(){pin='';try{localStorage.removeItem(PK)}catch{}clearTimeout(pollT);$('gate').classList.remove('off');setTimeout(()=>$('pin').focus(),50)}
+function lockOut(){pin='';try{localStorage.removeItem(PK)}catch{}clearTimeout(pollT);$('gate').classList.remove('off');pinIn.value='';pinDraw()}
 async function tryPin(p){
   const r=await fetch('/api/state',{headers:{'x-pin':p},cache:'no-store'}).catch(()=>null);
   if(!r){toast('서버에 연결할 수 없어요');return false}
@@ -817,14 +866,35 @@ async function tryPin(p){
   const j=await r.json();ver=-1;applyBoard(j.board);setStatus('live');
   $('gate').classList.add('off');loop();return true;
 }
+
+// ---------- 비밀번호 키패드 ----------
+const pinIn=$('pin');
+function pinDraw(){const n=pinIn.value.length;$('dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<n))}
+function pinSubmit(){const f=$('gateForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))}
+let pinT=0;
+function pinKey(k){
+  if(k==='del')pinIn.value=pinIn.value.slice(0,-1);
+  else if(k==='ok'){if(pinIn.value)pinSubmit();return}
+  else if(pinIn.value.length<8){pinIn.value+=k;$('gsub').textContent='입장 비밀번호 4자리를 눌러 주세요'}
+  pinDraw();clearTimeout(pinT);
+  if(pinIn.value.length===4)pinT=setTimeout(pinSubmit,160);
+}
+function pinBad(){const d=$('dots');d.classList.add('bad');$('gsub').textContent='비밀번호가 맞지 않아요. 다시 눌러 주세요';setTimeout(()=>{d.classList.remove('bad');pinDraw()},650)}
+$('keypad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pinKey(b.dataset.k)});
+addEventListener('keydown',e=>{
+  if($('gate').classList.contains('off')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}
+  else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}
+  else if(e.key==='Enter'){e.preventDefault();pinKey('ok')}
+});
 $('gateForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=$('pin').value;
-  if(!(await tryPin(v))){shake($('gateForm'));$('pin').value='';toast('비밀번호가 맞지 않아요')}
+  if(!(await tryPin(v))){shake($('gateForm'));$('pin').value='';pinBad()}
 });
 setStatus('connecting');
 let saved='';try{saved=localStorage.getItem(PK)||''}catch{}
-if(saved)tryPin(saved).then(ok=>{if(!ok)lockOut()});else setTimeout(()=>$('pin').focus(),50);
+if(saved)tryPin(saved).then(ok=>{if(!ok)lockOut()});;
 }
 </script>
 </body>
