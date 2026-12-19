@@ -218,8 +218,6 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .gate .g2{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:rgba(120,220,170,.16)}
 .gcard{position:relative;display:grid;gap:22px;justify-items:center;width:min(360px,100%);padding:30px 26px 26px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .ghead{display:grid;justify-items:center;gap:6px;text-align:center}
-.shuttle{width:46px;height:58px;margin-bottom:4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:float 3.2s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(4deg)}}
 .gclub{font-size:12px;font-weight:800;letter-spacing:.3em;color:#f2d27a;padding-left:.3em}
 .gcard h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}
 .gsub{margin:2px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
@@ -239,14 +237,38 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .gcard.shake{animation:sh .36s}
 @media (max-height:560px) and (orientation:landscape){
   .gcard{grid-template-columns:auto auto;align-items:center;gap:8px 44px;width:auto;padding:20px 32px}
-  .shuttle{width:36px;height:46px}
   .gcard h2{font-size:21px}
   .keypad{grid-template-columns:repeat(3,58px);gap:8px 16px}
   .keypad button{width:58px;height:58px;font-size:23px}
   .keypad .kok{font-size:14px}
 }
 @media (max-height:380px) and (orientation:landscape){.keypad{grid-template-columns:repeat(3,52px);gap:6px 14px}.keypad button{width:52px;height:52px}.gcard{padding:14px 26px}}
-@media (prefers-reduced-motion:reduce){.shuttle{animation:none}}
+/* 셔틀콕 캐릭터 */
+.mascot{width:92px;height:117px;overflow:visible;margin-bottom:2px}
+.mascot .bod{transform-origin:60px 144px;animation:mbob 2.6s ease-in-out infinite}
+.mascot .fea{transform-origin:60px 100px;animation:msway 2.6s ease-in-out infinite}
+.mascot .msh{transform-origin:60px 146px;animation:mshd 2.6s ease-in-out infinite}
+.mascot .eyes{transform-origin:60px 122px;animation:mblink 4.2s infinite}
+.mascot .pup{transition:transform .2s}
+.mascot .spark{opacity:0;transform-origin:60px 70px}
+.mascot .f-bad{display:none}
+@keyframes mbob{0%,100%{transform:translateY(0) scale(1.03,.97)}40%{transform:translateY(-9px) scale(.98,1.03)}60%{transform:translateY(-9px) scale(.98,1.03)}}
+@keyframes msway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes mshd{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.72);opacity:.55}}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.mascot.typing .pup{transform:translateY(-1.4px)}
+.mascot.hop .bod{animation:mhop .32s ease-out}
+@keyframes mhop{0%{transform:translateY(0) scale(1.06,.94)}45%{transform:translateY(-12px) scale(.96,1.05)}100%{transform:translateY(0) scale(1,1)}}
+.mascot.bad .f-norm{display:none}.mascot.bad .f-bad{display:inline}
+.mascot.bad .bod{animation:mno .5s ease-in-out}
+@keyframes mno{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.mascot.bad .sweat{animation:msweat .9s ease-in}
+@keyframes msweat{from{transform:translateY(-4px);opacity:0}30%{opacity:1}to{transform:translateY(6px);opacity:.2}}
+.mascot.ok .spark{animation:mspark .7s ease-out}
+.mascot.ok .bod{animation:mhop .4s ease-out 2}
+@keyframes mspark{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@media (max-height:560px) and (orientation:landscape){.mascot{width:70px;height:89px}}
+@media (prefers-reduced-motion:reduce){.mascot *{animation:none!important}}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -378,7 +400,35 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
   <div class="glow g1"></div><div class="glow g2"></div>
   <form class="gcard" id="gateForm" autocomplete="off">
     <div class="ghead">
-      <svg class="shuttle" viewBox="0 0 64 80" aria-hidden="true"><path d="M14 8 L50 8 L42 52 L22 52 Z" fill="rgba(255,255,255,.92)"/><path d="M22 8 L27 52 M32 8 L32 52 M42 8 L37 52 M17 24 L47 24 M19 38 L45 38" stroke="rgba(31,107,74,.35)" stroke-width="1.6" fill="none"/><path d="M20 52 H44 V58 A12 12 0 0 1 20 58 Z" fill="#f2b51f"/></svg>
+      <svg class="mascot" id="mascot" viewBox="0 0 120 152" aria-hidden="true">
+        <defs>
+          <linearGradient id="fA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef6f1"/></linearGradient>
+          <linearGradient id="fB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8f4"/><stop offset="1" stop-color="#d9e9df"/></linearGradient>
+          <radialGradient id="cork" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff7e6"/><stop offset=".55" stop-color="#ffd9a0"/><stop offset="1" stop-color="#f0a95c"/></radialGradient>
+          <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9a514"/><stop offset=".5" stop-color="#ffd35a"/><stop offset="1" stop-color="#e9a514"/></linearGradient>
+        </defs>
+        <ellipse class="msh" cx="60" cy="146" rx="26" ry="4.5" fill="rgba(0,0,0,.28)"/>
+        <g class="bod">
+          <g class="fea"><g transform="rotate(-25 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fB)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(25 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fB)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(-17 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fB)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(17 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fB)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(-8.5 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fA)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(8.5 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fA)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g><g transform="rotate(0 60 132)"><path d="M55 96 C48 74 45 48 49 27 Q60 13 71 27 C75 48 72 74 65 96 Z" fill="url(#fA)" stroke="rgba(31,107,74,.16)" stroke-width="1.2"/><path d="M60 92 L60 30" stroke="rgba(31,107,74,.22)" stroke-width="1.3" stroke-linecap="round"/><path d="M51 40 Q60 35 69 40 M52 56 Q60 51 68 56" stroke="rgba(31,107,74,.10)" stroke-width="1.2" fill="none"/></g></g>
+          <path d="M33 92 Q60 104 87 92 L86 101 Q60 113 34 101 Z" fill="url(#band)"/>
+          <path d="M40 96 Q60 104 80 96" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M33 102 Q60 114 87 102 Q90 142 60 143 Q30 142 33 102 Z" fill="url(#cork)"/>
+          <ellipse cx="47" cy="112" rx="6" ry="3" fill="rgba(255,255,255,.7)" transform="rotate(-20 47 112)"/>
+          <g class="f-norm">
+            <g class="eyes"><ellipse cx="50" cy="122" rx="4.3" ry="5"/><ellipse cx="70" cy="122" rx="4.3" ry="5"/>
+              <g class="pup" fill="#fff"><circle cx="51.6" cy="120" r="1.7"/><circle cx="71.6" cy="120" r="1.7"/></g></g>
+            <path class="mouth" d="M56 129 Q60 133 64 129" stroke="#6b3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="f-bad">
+            <path d="M46 119 L52 122 L46 125 M74 119 L68 122 L74 125" stroke="#3a2218" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54 131 q2 -3 4 0 t4 0 t4 0" stroke="#6b3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path class="sweat" d="M88 104 q4 6 0 9 q-4 -3 0 -9 Z" fill="#8fd3ff"/>
+          </g>
+          <ellipse cx="42" cy="129" rx="5.5" ry="3.2" fill="rgba(255,110,130,.5)"/>
+          <ellipse cx="78" cy="129" rx="5.5" ry="3.2" fill="rgba(255,110,130,.5)"/>
+        </g>
+        <g class="spark" fill="#ffe08a"><path d="M14 40 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z"/><path d="M104 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 z"/><path d="M100 78 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 z"/></g>
+      </svg>
       <div class="gclub">서현클럽</div>
       <h2>배드민턴 게임 보드</h2>
       <p class="gsub" id="gsub">입장 비밀번호 4자리를 눌러 주세요</p>
@@ -869,17 +919,18 @@ async function tryPin(p){
 
 // ---------- 비밀번호 키패드 ----------
 const pinIn=$('pin');
-function pinDraw(){const n=pinIn.value.length;$('dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<n))}
+function mascot(cls,ms){const m=$('mascot');if(!m)return;m.classList.remove(cls);void m.getBoundingClientRect();m.classList.add(cls);if(ms)setTimeout(()=>m.classList.remove(cls),ms)}
+function pinDraw(){const n=pinIn.value.length;$('mascot')?.classList.toggle('typing',n>0);$('dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<n))}
 function pinSubmit(){const f=$('gateForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))}
 let pinT=0;
 function pinKey(k){
   if(k==='del')pinIn.value=pinIn.value.slice(0,-1);
   else if(k==='ok'){if(pinIn.value)pinSubmit();return}
   else if(pinIn.value.length<8){pinIn.value+=k;$('gsub').textContent='입장 비밀번호 4자리를 눌러 주세요'}
-  pinDraw();clearTimeout(pinT);
+  pinDraw();if(k!=='del')mascot('hop',330);clearTimeout(pinT);
   if(pinIn.value.length===4)pinT=setTimeout(pinSubmit,160);
 }
-function pinBad(){const d=$('dots');d.classList.add('bad');$('gsub').textContent='비밀번호가 맞지 않아요. 다시 눌러 주세요';setTimeout(()=>{d.classList.remove('bad');pinDraw()},650)}
+function pinBad(){mascot('bad',1100);const d=$('dots');d.classList.add('bad');$('gsub').textContent='비밀번호가 맞지 않아요. 다시 눌러 주세요';setTimeout(()=>{d.classList.remove('bad');pinDraw()},650)}
 $('keypad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pinKey(b.dataset.k)});
 addEventListener('keydown',e=>{
   if($('gate').classList.contains('off')||e.metaKey||e.ctrlKey||e.altKey)return;
