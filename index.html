@@ -152,17 +152,25 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .addnote{font-size:13px;color:#a8641a;white-space:pre-line;min-height:0}
 .addnote:empty{display:none}
 .uh .end{font-size:13px}
-.sync{flex:none;width:36px;height:36px;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center}
-.sync.spin{animation:spin .5s linear}
-@keyframes spin{to{transform:rotate(360deg)}}
+.sync{flex:none;height:36px;padding:0 12px;font-size:14px;white-space:nowrap}
+.sync.spin{opacity:.5}
 .chip,.qh{-webkit-touch-callout:none}
-@media (max-height:500px) and (orientation:landscape){.sync{width:34px;height:34px}}
+@media (max-height:500px) and (orientation:landscape){.sync{height:34px;padding:0 10px;font-size:13px}}
 .addbtn{margin-left:auto;height:34px;padding:0 14px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
 .addbtn:active{opacity:.8}
 .tag,.tagd{white-space:nowrap}
 .tagd{background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 8px;font-size:13px}
 .chip.swapover{outline:3px solid var(--hi);outline-offset:2px;transform:scale(1.04)}
 .qs .slot.open{cursor:pointer}.qs .slot.open:hover{border-color:var(--court);background:rgba(47,122,82,.06)}
+.chip,.qh{touch-action:manipulation}
+.chip.armed,.qh.armed{transform:scale(1.08);box-shadow:0 6px 16px rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s;position:relative;z-index:2}
+/* 빈칸: 반투명 유리 느낌 + 옅은 ＋ (눌러서 사람 넣기) */
+.slot.open{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.38);background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.08)}
+.slot.open::after{content:"＋";color:rgba(255,255,255,.7);font-size:clamp(14px,5cqi,24px);font-weight:300;line-height:1}
+.slot.open:hover,.slot.open:active{background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.14));border-color:rgba(255,255,255,.6)}
+.qs .slot.open{border:1px solid rgba(45,122,87,.22);background:linear-gradient(150deg,rgba(45,122,87,.10),rgba(45,122,87,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.qs .slot.open::after{color:rgba(45,122,87,.55);font-size:18px}
+.qs .slot.open:hover,.qs .slot.open:active{background:linear-gradient(150deg,rgba(45,122,87,.16),rgba(45,122,87,.06));border-color:rgba(45,122,87,.4)}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -183,7 +191,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
   <h1>배드민턴 게임 보드</h1>
   <span class="stat" id="stat"></span>
   <span class="pill" id="pill">연결 중…</span>
-  <button class="btn ghostb sync" id="syncBtn" type="button" aria-label="화면 새로고침" title="화면 새로고침">⟳</button>
+  <button class="btn ghostb sync" id="syncBtn" type="button">화면 새로고침</button>
   <button class="btn ghostb help" id="helpBtn" type="button">사용법</button>
 </header>
 <main id="board">
@@ -239,7 +247,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       </div>
       <h3>사람 옮기기</h3>
       <ul>
-        <li>이름표를 <b>끌어다 놓기</b></li>
+        <li>이름표를 <b>살짝 누르고 있다가</b>(이름표가 커지면) 끌어다 놓기. 바로 밀면 화면이 스크롤돼요.</li>
         <li>또는 이름표를 <b>톡</b> 눌러 갈 곳 고르기</li>
         <li class="note">4명이 찬 곳에는 안 들어가고 제자리로 돌아와요.</li>
       </ul>
@@ -266,7 +274,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       <ul>
         <li>누가 바꾸든 모든 화면에 바로 반영돼요. 같은 자리에 동시에 넣으면 먼저 넣은 사람만 들어가요.</li>
         <li>위쪽 <b>실시간 공유 중</b> 초록 점이면 정상이에요.</li>
-        <li>이름표가 떠서 멈추거나 화면이 이상하면 위쪽 <b>⟳</b>를 눌러요.</li>
+        <li>이름표가 떠서 멈추거나 화면이 이상하면 위쪽 <b>화면 새로고침</b>을 눌러요.</li>
       </ul>
     </div>
   </div>
@@ -564,8 +572,14 @@ board.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   if(drag){if(e.pointerId===drag.pointerId)return;cancelDrag()}
   const h=e.target.closest('[data-pid],[data-qdrag]');if(!h)return;
-  drag={el:h,pid:h.dataset.pid,q:h.dataset.qdrag,x0:e.clientX,y0:e.clientY,started:false,pointerId:e.pointerId,zone:null};
+  const touch=e.pointerType==='touch';
+  drag={el:h,pid:h.dataset.pid,q:h.dataset.qdrag,x0:e.clientX,y0:e.clientY,started:false,pointerId:e.pointerId,zone:null,touch,armed:!touch};
+  if(touch){const d=drag;d.holdT=setTimeout(()=>{if(drag!==d||d.started)return;d.armed=true;h.classList.add('armed');try{navigator.vibrate?.(15)}catch{}},HOLD)}
 });
+const HOLD=300; // 터치로 끌려면 이만큼(ms) 누르고 있어야 함. 그 전에 밀면 스크롤
+// 끌기가 준비된 뒤에는 브라우저 스크롤을 막아 손가락을 따라가게 함
+addEventListener('touchmove',e=>{if(drag&&drag.touch&&drag.armed&&e.cancelable)e.preventDefault()},{passive:false});
+function unarm(d){if(!d)return;clearTimeout(d.holdT);d.el?.classList.remove('armed')}
 function startDrag(){
   if(readOnly){drag=null;toast('보기 전용이라 옮길 수 없어요');return}
   const src=drag.q?drag.el.closest('.queue'):drag.el;
@@ -592,7 +606,10 @@ function zoneAt(x,y){
 }
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
-  if(!drag.started){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7)return;startDrag();if(!drag)return}
+  if(!drag.started){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?10:7))return;
+    if(!drag.armed){unarm(drag);drag=null;return} // 누르자마자 밀었으면 스크롤
+    unarm(drag);startDrag();if(!drag)return}
   e.preventDefault();
   drag.ghost.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0}px) scale(1.05)`;
   const sw=swapAt(e.clientX,e.clientY);
@@ -616,7 +633,7 @@ function finish(back){
 }
 addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
-  if(!drag.started){const {pid,q}=drag;drag=null;if(pid)tapChip(pid);else if(q)openQueueAct(q);return}
+  if(!drag.started){const {pid,q}=drag;unarm(drag);drag=null;if(pid)tapChip(pid);else if(q)openQueueAct(q);return}
   const sw=swapAt(e.clientX,e.clientY);
   if(sw){const a=drag.pid,b=sw.dataset.pid;finish(false);swapPos(a,b);toast('자리를 바꿨어요');return}
   const z=zoneAt(e.clientX,e.clientY),to=z?.dataset.zone;
@@ -635,7 +652,7 @@ addEventListener('pointerup',e=>{
 
 // 브라우저가 터치를 가져가거나(스크롤·길게 누르기·알림 등) 앱이 가려지면 끌기를 취소하고 원위치
 function cancelDrag(){
-  if(!drag)return;
+  if(!drag)return;unarm(drag);
   if(drag.started)finish(true);else drag=null;
 }
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointerId)cancelDrag()});
