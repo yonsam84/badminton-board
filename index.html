@@ -211,12 +211,20 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 #aRow .btn{flex:1}
 .queue.moved{background:rgba(242,181,31,.16);outline-color:var(--hi);transition:background .3s}
 /* 비밀번호 화면 */
-.gate{background:radial-gradient(120% 90% at 50% 0%,#2a7d57 0%,#18573c 45%,#0d3324 100%);overflow:hidden;color:#fff}
-.gate .gcourt{position:absolute;inset:-4%;width:108%;height:108%;opacity:.09;transform:rotate(-8deg) scale(1.08)}
+.gate{background:linear-gradient(#0a2219,#0e3021 40%,#0a2318);overflow:hidden;color:#fff}
+.gscene{position:absolute;inset:0;perspective:900px;perspective-origin:50% -10%;overflow:hidden;pointer-events:none;--cw:max(92vmin,430px)}
+.gplane{position:absolute;left:50%;top:50%;width:calc(var(--cw)*1.197);height:calc(var(--cw)*2.393);transform-style:preserve-3d;transform:translate(-50%,-50%) translateY(6%) rotateX(60deg)}
+.gplane .gcourt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(255,255,255,.35))}
+.gpool{position:absolute;inset:0;background:radial-gradient(38% 20% at 50% 30%,rgba(255,248,220,.14),transparent 70%),radial-gradient(38% 20% at 50% 70%,rgba(255,248,220,.16),transparent 70%)}
+.gnet{position:absolute;left:4.1%;width:91.8%;height:calc(var(--cw)*.254);bottom:50%;transform-origin:50% 100%;transform:rotateX(-90deg);border-left:4px solid #dfe7e2;border-right:4px solid #dfe7e2}
+.gnet::before{content:"";position:absolute;left:0;right:0;top:0;height:51%;border-top:7px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 1.5px,transparent 1.5px 9px),repeating-linear-gradient(0deg,rgba(255,255,255,.34) 0 1.5px,transparent 1.5px 9px),rgba(8,20,14,.25)}
+.glamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 34% at 50% -6%,rgba(255,250,230,.34),transparent 70%),radial-gradient(22% 14% at 18% -2%,rgba(255,250,230,.2),transparent 70%),radial-gradient(22% 14% at 82% -2%,rgba(255,250,230,.2),transparent 70%)}
+@media (orientation:portrait){.gscene{--cw:min(84vw,60vh)}}
+.gvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
 .gate .glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
 .gate .g1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:rgba(242,181,31,.18)}
 .gate .g2{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:rgba(120,220,170,.16)}
-.gcard{position:relative;display:grid;gap:22px;justify-items:center;width:min(360px,100%);padding:30px 26px 26px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.gcard{position:relative;display:grid;gap:22px;justify-items:center;width:min(360px,100%);padding:30px 26px 26px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(6,28,19,.32);border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .ghead{display:grid;justify-items:center;gap:6px;text-align:center}
 .gclub{font-size:12px;font-weight:800;letter-spacing:.3em;color:#f2d27a;padding-left:.3em}
 .gcard h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}
@@ -394,8 +402,11 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="gate" id="gate">
-  <svg class="gcourt" viewBox="0 0 1340 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><rect x="2" y="2" width="1336" height="606"/><line x1="2" y1="46" x2="1338" y2="46"/><line x1="2" y1="564" x2="1338" y2="564"/><line x1="76" y1="2" x2="76" y2="608"/><line x1="1264" y1="2" x2="1264" y2="608"/><line x1="472" y1="2" x2="472" y2="608"/><line x1="868" y1="2" x2="868" y2="608"/><line x1="76" y1="305" x2="472" y2="305"/><line x1="868" y1="305" x2="1264" y2="305"/><line x1="670" y1="2" x2="670" y2="608" stroke-dasharray="10 10"/></g></svg>
-  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="gscene" aria-hidden="true"><div class="gplane">
+    <svg class="gcourt" viewBox="-60 -60 730 1460" preserveAspectRatio="none"><rect x="-60" y="-60" width="730" height="1460" fill="#123f2c"/><rect x="0" y="0" width="610" height="1340" fill="#1f7a52"/><g fill="none" stroke="#f4fbf6" stroke-width="5"><rect x="2.5" y="2.5" width="605" height="1335"/><line x1="46" y1="0" x2="46" y2="1340"/><line x1="564" y1="0" x2="564" y2="1340"/><line x1="0" y1="76" x2="610" y2="76"/><line x1="0" y1="1264" x2="610" y2="1264"/><line x1="0" y1="472" x2="610" y2="472"/><line x1="0" y1="868" x2="610" y2="868"/><line x1="305" y1="0" x2="305" y2="472"/><line x1="305" y1="868" x2="305" y2="1340"/></g><line x1="-30" y1="670" x2="640" y2="670" stroke="rgba(0,0,0,.35)" stroke-width="10"/></svg>
+    <div class="gpool"></div><div class="gnet"></div>
+  </div></div><div class="glamp"></div><div class="gvig"></div>
+  
   <form class="gcard" id="gateForm" autocomplete="off">
     <div class="ghead">
       <svg class="mascot" id="mascot" viewBox="0 0 120 152" aria-hidden="true">
