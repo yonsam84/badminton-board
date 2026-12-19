@@ -231,17 +231,15 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .keypad button{width:72px;height:72px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:600;font-size:28px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .12s,transform .08s}
 .keypad button:active{background:rgba(255,255,255,.3);transform:scale(.94)}
 @media (hover:hover){.keypad button:hover{background:rgba(255,255,255,.18)}}
+.keypad .kgap{display:block}
 .keypad .kfn{background:transparent;border-color:transparent;font-size:24px}
-.keypad .kok{font-size:16px;font-weight:800;background:#f2b51f;color:#17201a;border-color:#f2b51f}
-.keypad .kok:active{background:#ffd35a}
 .gcard.shake{animation:sh .36s}
 @media (max-height:560px) and (orientation:landscape){
   .gcard{grid-template-columns:auto auto;align-items:center;gap:8px 44px;width:auto;padding:20px 32px}
   .gcard h2{font-size:21px}
   .keypad{grid-template-columns:repeat(3,58px);gap:8px 16px}
   .keypad button{width:58px;height:58px;font-size:23px}
-  .keypad .kok{font-size:14px}
-}
+  }
 @media (max-height:380px) and (orientation:landscape){.keypad{grid-template-columns:repeat(3,52px);gap:6px 14px}.keypad button{width:52px;height:52px}.gcard{padding:14px 26px}}
 /* 셔틀콕 캐릭터 */
 .mascot{width:92px;height:117px;overflow:visible;margin-bottom:2px}
@@ -439,7 +437,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
       <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
       <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-      <button type="button" data-k="del" class="kfn" aria-label="지우기">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="kfn kok" aria-label="들어가기">입장</button>
+      <span class="kgap" aria-hidden="true"></span><button type="button" data-k="0">0</button><button type="button" data-k="del" class="kfn" aria-label="지우기">⌫</button>
     </div>
   </form>
 </div>
@@ -908,9 +906,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin){refr
 function lockOut(){pin='';try{localStorage.removeItem(PK)}catch{}clearTimeout(pollT);$('gate').classList.remove('off');pinIn.value='';pinDraw()}
 async function tryPin(p){
   const r=await fetch('/api/state',{headers:{'x-pin':p},cache:'no-store'}).catch(()=>null);
-  if(!r){toast('서버에 연결할 수 없어요');return false}
+  if(!r){toast('서버에 연결할 수 없어요');return 'net'}
   if(r.status===401)return false;
-  if(!r.ok){toast('서버 설정이 아직 끝나지 않았어요');return false}
+  if(!r.ok){toast('서버 설정이 아직 끝나지 않았어요');return 'net'}
   pin=p;try{localStorage.setItem(PK,p)}catch{}
   checkBuild(r);
   const j=await r.json();ver=-1;applyBoard(j.board);setStatus('live');
@@ -925,7 +923,7 @@ function pinSubmit(){const f=$('gateForm');if(f.requestSubmit)f.requestSubmit();
 let pinT=0;
 function pinKey(k){
   if(k==='del')pinIn.value=pinIn.value.slice(0,-1);
-  else if(k==='ok'){if(pinIn.value)pinSubmit();return}
+  else if(k==='ok'){if(pinIn.value){clearTimeout(pinT);pinSubmit()}return}
   else if(pinIn.value.length<8){pinIn.value+=k;$('gsub').textContent='입장 비밀번호 4자리를 눌러 주세요'}
   pinDraw();if(k!=='del')mascot('hop',330);clearTimeout(pinT);
   if(pinIn.value.length===4)pinT=setTimeout(pinSubmit,160);
@@ -941,11 +939,15 @@ addEventListener('keydown',e=>{
 $('gateForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=$('pin').value;
-  if(!(await tryPin(v))){shake($('gateForm'));$('pin').value='';pinBad()}
+  const ok=await tryPin(v);
+  if(ok===true)return;
+  $('pin').value='';
+  if(ok==='net'){pinDraw();$('gsub').textContent='연결이 안 됐어요. 4자리를 다시 눌러 주세요';return}
+  shake($('gateForm'));pinBad()
 });
 setStatus('connecting');
 let saved='';try{saved=localStorage.getItem(PK)||''}catch{}
-if(saved)tryPin(saved).then(ok=>{if(!ok)lockOut()});;
+if(saved)tryPin(saved).then(ok=>{if(ok!==true)lockOut()});;
 }
 </script>
 </body>
