@@ -161,6 +161,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .addbtn:active{opacity:.8}
 .tag,.tagd{white-space:nowrap}
 .tagd{background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 8px;font-size:13px}
+.chip.swapover{outline:3px solid var(--hi);outline-offset:2px;transform:scale(1.04)}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -247,7 +248,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
         <li><b>골라서</b>: 코트의 빈자리를 톡 → 대기열·미배정 사람 중에서 빈자리 수만큼 골라 넣기</li>
       </ul>
       <h3>편 바꾸기</h3>
-      <p>코트 안 이름을 톡(노란 테두리) → 같은 코트의 다른 이름을 톡. 두 사람 자리가 바뀌어요. 왼쪽 2명, 오른쪽 2명이 한 편이에요.</p>
+      <p>코트 안 이름을 <b>같은 코트의 다른 이름 위로 끌어다 놓으면</b> 두 사람 자리가 바뀌어요(노란 테두리가 보일 때 놓기). 왼쪽 2명, 오른쪽 2명이 한 편이에요.</p>
       <h3>게임이 끝나면</h3>
       <p>코트 이름 옆 <b>비우기</b>를 누르면 모두 미배정으로 가요.</p>
       <h3>사람 추가·수정·삭제</h3>
@@ -500,16 +501,11 @@ $('aEdit').onclick=e=>{e.stopPropagation();const a=act;closeAct();if(a?.pid)open
 $('aClose').onclick=closeAct;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('actOvl').classList.contains('on'))closeAct()});
 
-// ---------- 코트 안 자리 바꾸기: 한 명 누르고 같은 코트의 다른 사람을 누르면 위치 교환 ----------
+// ---------- 이름표 탭: 어디서든 바로 이동 메뉴 (코트 안 자리 바꾸기는 끌어 놓기로) ----------
 function tapChip(pid){
   const p=players.get(pid);if(!p)return;
-  if(p.loc[0]!=='c'){sel=null;render();return openAct(pid)}
-  if(sel===pid){sel=null;render();return openAct(pid)}
-  const s0=sel&&players.get(sel);
-  if(s0&&s0.loc===p.loc){sel=null;swapPos(s0.id,pid);return}
-  sel=pid;render();toast('같은 코트의 다른 사람을 누르면 자리가 바뀌어요. 한 번 더 누르면 메뉴');
+  sel=null;openAct(pid);
 }
-document.addEventListener('click',e=>{if(sel&&!e.target.closest('.chip,.ovl')){sel=null;render()}});
 
 // ---------- 빈 슬롯 누르기: 코트 밖 사람 중에서 빈자리 수만큼 골라 넣기 ----------
 let pick=null;
@@ -571,6 +567,13 @@ function startDrag(){
   src.classList.add('lifting');
   Object.assign(drag,{started:true,ghost:g,src,ox:drag.x0-r.left,oy:drag.y0-r.top,r,from:drag.pid?players.get(drag.pid)?.loc:drag.q});
 }
+// 코트에서 끌어온 이름을 같은 코트의 다른 이름 위에 놓으면 두 사람 자리 교환
+function swapAt(x,y){
+  if(!drag.pid||!drag.from||drag.from[0]!=='c')return null;
+  const c=document.elementFromPoint(x,y)?.closest('[data-pid]');
+  if(!c||c.dataset.pid===drag.pid)return null;
+  return players.get(c.dataset.pid)?.loc===drag.from?c:null;
+}
 function zoneAt(x,y){
   const z=document.elementFromPoint(x,y)?.closest('[data-zone]');
   if(!z)return null;
@@ -582,7 +585,9 @@ addEventListener('pointermove',e=>{
   if(!drag.started){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7)return;startDrag();if(!drag)return}
   e.preventDefault();
   drag.ghost.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0}px) scale(1.05)`;
-  const z=zoneAt(e.clientX,e.clientY);
+  const sw=swapAt(e.clientX,e.clientY);
+  if(sw!==drag.swap){drag.swap?.classList.remove('swapover');sw?.classList.add('swapover');drag.swap=sw}
+  const z=sw?null:zoneAt(e.clientX,e.clientY);
   if(z!==drag.zone){drag.zone?.classList.remove('over');z?.classList.add('over');drag.zone=z}
   // 끌면서 가장자리에 닿으면 그 영역(코트 쪽/대기열 쪽, 또는 페이지)을 스크롤
   const sc=document.elementFromPoint(e.clientX,e.clientY)?.closest('main>section,main>aside');
@@ -592,7 +597,7 @@ addEventListener('pointermove',e=>{
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.addEventListener('animationend',()=>el.classList.remove('shake'),{once:true});try{navigator.vibrate?.(60)}catch{}}
 function finish(back){
   const d=drag;drag=null;
-  d.zone?.classList.remove('over');
+  d.zone?.classList.remove('over');d.swap?.classList.remove('swapover');
   const done=()=>{d.ghost.remove();d.src.classList.remove('lifting');if(dirty&&!drag)render()};
   if(back&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     d.ghost.style.transition='transform .22s ease-out';d.ghost.style.transform='translate(0,0)';
@@ -602,6 +607,8 @@ function finish(back){
 addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
   if(!drag.started){const {pid,q}=drag;drag=null;if(pid)tapChip(pid);else if(q)openQueueAct(q);return}
+  const sw=swapAt(e.clientX,e.clientY);
+  if(sw){const a=drag.pid,b=sw.dataset.pid;finish(false);swapPos(a,b);toast('자리를 바꿨어요');return}
   const z=zoneAt(e.clientX,e.clientY),to=z?.dataset.zone;
   if(drag.pid){
     const p=players.get(drag.pid);
@@ -629,7 +636,7 @@ board.addEventListener('contextmenu',e=>{if(e.target.closest('[data-pid],[data-q
 async function resync(){
   cancelDrag();
   document.querySelectorAll('.ghost').forEach(g=>g.remove());
-  document.querySelectorAll('.lifting,.over').forEach(el=>el.classList.remove('lifting','over'));
+  document.querySelectorAll('.lifting,.over,.swapover').forEach(el=>el.classList.remove('lifting','over','swapover'));
   sel=null;dirty=false;
   const b=$('syncBtn');b.classList.add('spin');
   try{ver=-1;dirtyRemote=null;await refresh();}finally{render();setTimeout(()=>b.classList.remove('spin'),500)}
