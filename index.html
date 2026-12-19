@@ -209,6 +209,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .gh .xbtn{margin:-4px -10px -4px 0}
 .xbtn:focus{outline:none}.xbtn:focus-visible{background:var(--bg);box-shadow:0 0 0 3px var(--hi)}
 #aRow .btn{flex:1}
+.queue.moved{background:rgba(242,181,31,.16);outline-color:var(--hi);transition:background .3s}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -239,7 +240,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
   <aside class="side">
     <div class="box">
       <h2>대기열</h2>
-      <p class="hint">4명이 찬 대기열의 초록 이름표를 코트로 끌면 통째로 들어가고, 코트에 있던 인원은 미배정으로 돌아가요.</p>
+      <p class="hint">4명이 찬 대기열의 초록 이름표를 코트로 끌면 통째로 들어가고, 코트에 있던 인원은 미배정으로 돌아가요. 라벨을 다른 대기 줄로 끌면 순서가 바뀌어요.</p>
       <div class="queues" id="queues"></div>
     </div>
     <div class="box unas" id="unas" data-zone="u">
@@ -296,6 +297,8 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       <ul>
         <li>대기열의 빈칸을 톡 → 미배정·다른 대기열 사람 중에서 골라 넣기 (코트에서 게임 중인 사람은 목록에 안 나와요)</li>
         <li>또는 이름표를 대기열로 끌어다 놓기</li>
+        <li><b>순서 바꾸기</b>: 왼쪽 <b class="tag">대기 3</b> 라벨을 다른 대기 줄 위로 끌어다 놓으면 그 자리로 옮겨지고 나머지는 한 칸씩 밀려요.</li>
+        <li>대기열이 완전히 비면(코트로 들어가는 등) 아래 대기열이 자동으로 한 칸씩 올라와요.</li>
       </ul>
       <h3>편 바꾸기</h3>
       <p>코트 안 이름을 <b>같은 코트의 다른 이름 위로 끌어다 놓으면</b> 두 사람 자리가 바뀌어요(노란 테두리가 보일 때 놓기). 왼쪽 2명, 오른쪽 2명이 한 편이에요.</p>
@@ -366,9 +369,21 @@ let sel=null; // 코트 안에서 자리 바꾸기용으로 먼저 고른 사람
 const newIds=new Set();let newT=0;
 const chip=p=>{const L=[...p.name].length;return `<div class="chip${L>6?' l3':L>4?' l2':''}${sel===p.id?' sel':''}${newIds.has(p.id)?' new':''}" data-pid="${esc(p.id)}" tabindex="0"><span>${esc(p.name)}</span></div>`};
 
+// 대기열 번호가 바뀌었는지(당겨짐·순서 바꿈) 이전 화면과 비교해서 1.6초 강조
+let lastLoc=new Map(),qFlashT=0;const qFlash=new Map();
+function markMovedQueues(){
+  const t=Date.now();
+  for(let i=1;i<=NQ;i++){
+    const ps=list('q'+i);if(!ps.length)continue;
+    const olds=new Set(ps.map(p=>lastLoc.get(p.id)));
+    if(olds.size===1){const o=[...olds][0];if(o&&o[0]==='q'&&o!=='q'+i)qFlash.set('q'+i,t+1600)}
+  }
+  if([...qFlash.values()].some(v=>v>t)){clearTimeout(qFlashT);qFlashT=setTimeout(render,1700)}
+}
 function render(){
   if(drag&&drag.started){dirty=true;return}
   dirty=false;
+  markMovedQueues();
   let h='';
   for(let i=1;i<=NC;i++){
     const ps=list('c'+i),n=ps.length;
@@ -382,11 +397,12 @@ function render(){
   h='';
   for(let i=1;i<=NQ;i++){
     const ps=list('q'+i),n=ps.length;
-    h+=`<div class="queue" data-zone="q${i}">
+    h+=`<div class="queue${(qFlash.get('q'+i)||0)>Date.now()?' moved':''}" data-zone="q${i}">
       <div class="qh ${n?(n<CAP?'part':''):'empty'}" ${n?`data-qdrag="q${i}"`:''}>대기 ${i}<small>${n}/${CAP}</small></div>
       <div class="qs">${[0,1,2,3].map(k=>ps[k]?chip(ps[k]):`<div class="slot open" data-slot="q${i}" role="button" tabindex="0" aria-label="대기 ${i}에 사람 넣기"></div>`).join('')}${ps.slice(4).map(chip).join('')}</div></div>`;
   }
   $('queues').innerHTML=h;
+  lastLoc=new Map([...players.values()].map(p=>[p.id,p.loc]));
   const us=list('u').sort(byName);
   $('ulist').innerHTML=us.length?us.map(chip).join(''):'<div class="empty-note">미배정 인원이 없어요.</div>';
   $('ucnt').textContent=us.length+'명';
@@ -643,7 +659,7 @@ function swapAt(x,y){
 function zoneAt(x,y){
   const z=document.elementFromPoint(x,y)?.closest('[data-zone]');
   if(!z)return null;
-  if(drag.q&&z.dataset.zone[0]!=='c')return null;
+  if(drag.q&&!(z.dataset.zone[0]==='c'||(z.dataset.zone[0]==='q'&&z.dataset.zone!==drag.q)))return null;
   return z;
 }
 addEventListener('pointermove',e=>{
@@ -688,6 +704,7 @@ addEventListener('pointerup',e=>{
   // 대기열 → 코트 교체
   if(!to)return finish(true);
   const qn=drag.q;
+  if(to[0]==='q'){finish(false);reorderQueue(qn,to);return}
   if(list(qn).length<CAP){shake(drag.src);toast(`대기열이 ${CAP}명 다 차야 코트에 들어갈 수 있어요`);return finish(true)}
   finish(false);dropQueue(qn,to);
 });
@@ -744,6 +761,12 @@ async function clearCourt(c){
   const t=now();ids.forEach((id,i)=>players.set(id,{...players.get(id),loc:'u',ord:t+i}));render();
   busy++;
   try{await api({op:'clear',court:c});toast(`${locName(c)}를 비웠어요`)}
+  catch(e){if(e.code!=='pin'){await refresh();toast(errMsg(e))}}
+  finally{busy--}
+}
+async function reorderQueue(from,to){
+  busy++;
+  try{await api({op:'qorder',from,to});toast(`대기 ${from[1]} → 대기 ${to[1]} 자리로 옮겼어요`)}
   catch(e){if(e.code!=='pin'){await refresh();toast(errMsg(e))}}
   finally{busy--}
 }
