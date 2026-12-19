@@ -140,6 +140,14 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
   .court:nth-child(5){grid-column:auto;justify-self:stretch;width:auto}
 }
 @media (max-width:700px) and (orientation:portrait){.courts{max-width:none}}
+/* 좌우로 나뉜 화면(폰 가로, 태블릿, PC)에서는 코트 영역과 대기열·미배정 영역이 따로 스크롤 */
+@media (min-width:901px),(orientation:landscape){
+  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none}
+  main{flex:1;min-height:0;align-items:stretch;padding-bottom:0}
+  main>section,main>aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px;-webkit-overflow-scrolling:touch}
+  .side{align-content:start}
+}
 </style>
 </head>
 <body>
@@ -514,7 +522,10 @@ addEventListener('pointermove',e=>{
   drag.ghost.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0}px) scale(1.05)`;
   const z=zoneAt(e.clientX,e.clientY);
   if(z!==drag.zone){drag.zone?.classList.remove('over');z?.classList.add('over');drag.zone=z}
-  if(e.clientY<60)scrollBy(0,-14);else if(e.clientY>innerHeight-60)scrollBy(0,14);
+  // 끌면서 가장자리에 닿으면 그 영역(코트 쪽/대기열 쪽, 또는 페이지)을 스크롤
+  const sc=document.elementFromPoint(e.clientX,e.clientY)?.closest('main>section,main>aside');
+  const own=sc&&sc.scrollHeight>sc.clientHeight+1,tgt=own?sc:window,rr=own?sc.getBoundingClientRect():{top:0,bottom:innerHeight};
+  if(e.clientY<rr.top+50)tgt.scrollBy(0,-14);else if(e.clientY>rr.bottom-50)tgt.scrollBy(0,14);
 },{passive:false});
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.addEventListener('animationend',()=>el.classList.remove('shake'),{once:true});try{navigator.vibrate?.(60)}catch{}}
 function finish(back){
