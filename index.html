@@ -142,7 +142,8 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 @media (max-width:700px) and (orientation:portrait){.courts{max-width:none}}
 /* 좌우로 나뉜 화면(폰 가로, 태블릿, PC)에서는 코트 영역과 대기열·미배정 영역이 따로 스크롤 */
 @media (min-width:901px),(orientation:landscape){
-  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  html{height:100%;overflow:hidden}
+  body{position:fixed;inset:0;height:auto;display:flex;flex-direction:column;overflow:hidden}
   header{flex:none}
   main{flex:1;min-height:0;align-items:stretch;padding-bottom:0}
   main>section,main>aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px;-webkit-overflow-scrolling:touch}
@@ -391,6 +392,12 @@ function setStatus(s){
   const m={connecting:['연결 중…',''],slow:['연결이 지연되고 있어요','warn'],live:['실시간 공유 중','live'],local:['이 기기에만 저장 (공유 안 됨)','warn'],error:['연결이 끊겼어요. 새로고침해 주세요','warn'],ro:['보기 전용','warn']};
   const [t,c]=m[s]||m.connecting;$('pill').textContent=t;$('pill').className='pill '+c;
 }
+const SPLIT=matchMedia('(min-width:901px),(orientation:landscape)');
+function fixScroll(){if(SPLIT.matches&&(scrollY||scrollX))scrollTo(0,0)}
+document.addEventListener('focusout',()=>setTimeout(fixScroll,60));
+window.visualViewport?.addEventListener('resize',()=>setTimeout(fixScroll,60));
+addEventListener('orientationchange',()=>setTimeout(fixScroll,300));
+addEventListener('scroll',()=>{if(SPLIT.matches&&!document.activeElement?.matches?.('input'))fixScroll()},{passive:true});
 let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
 
 function persistLocal(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify([...players.values()]))}catch{}}
@@ -448,7 +455,7 @@ function addHint(){
 }
 function openAdd(){
   if(typeof readOnly!=='undefined'&&readOnly){toast('보기 전용이라 바꿀 수 없어요');return}
-  $('addOvl').classList.add('on');addHint();setTimeout(()=>$('addName').focus(),30);
+  fixScroll();$('addOvl').classList.add('on');addHint();setTimeout(()=>$('addName').focus(),30);
 }
 function closeAdd(){$('addOvl').classList.remove('on')}
 $('addOpen').onclick=openAdd;
@@ -478,7 +485,7 @@ function openEdit(id){
   if(readOnly){toast('보기 전용이라 바꿀 수 없어요');return}
   editId=id;delArmed=false;$('eDel').textContent='삭제';
   $('eName').value=p.name;$('eWhere').textContent='현재 위치: '+locName(p.loc);
-  $('ovl').classList.add('on');setTimeout(()=>$('eName').focus(),30);
+  fixScroll();$('ovl').classList.add('on');setTimeout(()=>$('eName').focus(),30);
 }
 function closeEdit(){$('ovl').classList.remove('on');editId=null}
 $('eCancel').onclick=closeEdit;
@@ -502,7 +509,7 @@ $('eDel').onclick=()=>{
 let act=null;
 const aBtn=(loc,dis,sub,cls='')=>`<button class="abtn ${cls}" type="button" data-to="${loc}" ${dis?'disabled':''}>${locName(loc)}<small>${sub}</small></button>`;
 let actAt=0;
-function showAct(){actAt=Date.now();$('actOvl').classList.add('on');setTimeout(()=>$('aClose').focus(),30)}
+function showAct(){actAt=Date.now();fixScroll();$('actOvl').classList.add('on');setTimeout(()=>$('aClose').focus(),30)}
 function closeAct(){$('actOvl').classList.remove('on');act=null}
 function openAct(pid){
   const p=players.get(pid);if(!p)return;
@@ -554,7 +561,7 @@ function openPick(court){
   const free=CAP-list(court).length;if(free<=0)return;
   pick={court,free,chosen:[]};
   $('pTitle').textContent=`${locName(court)}에 넣기`;$('pFind').value='';
-  drawPick();$('pickOvl').classList.add('on');
+  fixScroll();drawPick();$('pickOvl').classList.add('on');
 }
 function drawPick(){
   if(!pick)return;
@@ -745,7 +752,7 @@ board.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-pid]');if
 // ---------- 데이터 연결 ----------
 render();
 const helpOvl=$('helpOvl');
-const openHelp=()=>{helpOvl.classList.add('on');$('helpClose').focus()},closeHelp=()=>{helpOvl.classList.remove('on');$('helpBtn').focus()};
+const openHelp=()=>{fixScroll();helpOvl.classList.add('on');$('helpClose').focus()},closeHelp=()=>{helpOvl.classList.remove('on');$('helpBtn').focus()};
 $('helpBtn').onclick=openHelp;$('helpClose').onclick=closeHelp;
 helpOvl.addEventListener('pointerdown',e=>{if(e.target===helpOvl)closeHelp()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOvl.classList.contains('on'))closeHelp()});
