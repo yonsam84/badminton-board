@@ -126,7 +126,7 @@ form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10p
 /* 반응형 레이아웃: PC·태블릿은 코트 2+2+1로 화면 높이에 맞추고, 폰은 코트를 세로 한 줄로 */
 main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .courts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:max(560px,calc((100dvh - 310px) / 3 * 4.4 + 50px));margin-inline:auto}
-.court:nth-child(5){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+.courts>.court:nth-child(5){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
 .pitch{container-type:inline-size}
 .half{gap:3cqi;padding:3cqi 6cqi}
 .half .chip,.half .slot{height:max(28px,12cqi)}
@@ -137,7 +137,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 @media (max-width:900px) and (orientation:portrait){main{grid-template-columns:minmax(0,1fr)}.courts{max-width:none}}
 @media (max-width:700px),(max-height:500px){
   .courts{grid-template-columns:minmax(0,1fr);max-width:calc(64dvh * 2.2)}
-  .court:nth-child(5){grid-column:auto;justify-self:stretch;width:auto}
+  .courts>.court:nth-child(5){grid-column:auto;justify-self:stretch;width:auto}
 }
 @media (max-width:700px) and (orientation:portrait){.courts{max-width:none}}
 /* 좌우로 나뉜 화면(폰 가로, 태블릿, PC)에서는 코트 영역과 대기열·미배정 영역이 따로 스크롤 */
@@ -171,6 +171,33 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .qs .slot.open{border:1px solid rgba(45,122,87,.22);background:linear-gradient(150deg,rgba(45,122,87,.10),rgba(45,122,87,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .qs .slot.open::after{color:rgba(45,122,87,.55);font-size:18px}
 .qs .slot.open:hover,.qs .slot.open:active{background:linear-gradient(150deg,rgba(45,122,87,.16),rgba(45,122,87,.06));border-color:rgba(45,122,87,.4)}
+/* 모달 여백: 영역 사이를 넉넉하게 */
+.sheet{padding:24px;gap:16px;border-radius:18px}
+.sheet h2{font-size:21px;line-height:1.25}
+.sheet input{height:50px}
+.sheet .row{gap:10px;margin-top:4px}.sheet .row .btn{height:48px}
+.sheet .note{line-height:1.5}
+.act{gap:14px;width:min(480px,100%)}
+.act .ah{row-gap:4px;padding-bottom:2px}
+.alab{margin:6px 0 -6px}
+.agrid{gap:8px}
+#aClose{height:48px;margin-top:4px}
+.pick{gap:14px}
+.plist{gap:8px;padding:4px 2px 8px}
+.pi{min-height:52px;gap:2px}
+.addnote{line-height:1.55}
+.guide{padding:0;gap:0}
+.gh{padding:18px 24px}
+.gb{padding:6px 24px 28px;line-height:1.65}
+.gb h3{margin:26px 0 8px;font-size:17px}
+.gb p{margin:0 0 8px}.gb li{margin-bottom:6px}
+.map{margin-top:14px;gap:8px}.map div{padding:12px}
+@media (max-height:500px){
+  .sheet{padding:16px 18px;gap:12px}
+  .act{gap:10px}.alab{margin:2px 0 -4px}
+  .sheet .row .btn,#aClose{height:44px}
+  .gh{padding:12px 18px}.gb{padding:4px 18px 20px}.gb h3{margin:18px 0 6px}
+}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
