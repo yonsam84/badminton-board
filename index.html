@@ -211,16 +211,9 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 #aRow .btn{flex:1}
 .queue.moved{background:rgba(242,181,31,.16);outline-color:var(--hi);transition:background .3s}
 /* 비밀번호 화면 */
-.gate{background:linear-gradient(#0a2219,#0e3021 40%,#0a2318);overflow:hidden;color:#fff}
-.gscene{position:absolute;inset:0;perspective:900px;perspective-origin:50% -10%;overflow:hidden;pointer-events:none;--cw:max(92vmin,430px)}
-.gplane{position:absolute;left:50%;top:50%;width:calc(var(--cw)*1.197);height:calc(var(--cw)*2.393);transform-style:preserve-3d;transform:translate(-50%,-50%) translateY(6%) rotateX(60deg)}
-.gplane .gcourt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(255,255,255,.35))}
-.gpool{position:absolute;inset:0;background:radial-gradient(38% 20% at 50% 30%,rgba(255,248,220,.14),transparent 70%),radial-gradient(38% 20% at 50% 70%,rgba(255,248,220,.16),transparent 70%)}
-.gnet{position:absolute;left:4.1%;width:91.8%;height:calc(var(--cw)*.254);bottom:50%;transform-origin:50% 100%;transform:rotateX(-90deg);border-left:4px solid #dfe7e2;border-right:4px solid #dfe7e2}
-.gnet::before{content:"";position:absolute;left:0;right:0;top:0;height:51%;border-top:7px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 1.5px,transparent 1.5px 9px),repeating-linear-gradient(0deg,rgba(255,255,255,.34) 0 1.5px,transparent 1.5px 9px),rgba(8,20,14,.25)}
-.glamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 34% at 50% -6%,rgba(255,250,230,.34),transparent 70%),radial-gradient(22% 14% at 18% -2%,rgba(255,250,230,.2),transparent 70%),radial-gradient(22% 14% at 82% -2%,rgba(255,250,230,.2),transparent 70%)}
-@media (orientation:portrait){.gscene{--cw:min(84vw,60vh)}}
-.gvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+.gate{background:#0d2a1e;overflow:hidden;color:#fff}
+.gbg{position:absolute;inset:-30px;background:url(court-bg.jpg) 50% 70%/cover #0d2a1e;filter:blur(4px) brightness(.88);pointer-events:none}
+.gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,32,22,.45),rgba(8,32,22,.15) 55%,rgba(6,26,18,.5))}
 .gate .glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
 .gate .g1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:rgba(242,181,31,.18)}
 .gate .g2{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:rgba(120,220,170,.16)}
@@ -402,10 +395,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="gate" id="gate">
-  <div class="gscene" aria-hidden="true"><div class="gplane">
-    <svg class="gcourt" viewBox="-60 -60 730 1460" preserveAspectRatio="none"><rect x="-60" y="-60" width="730" height="1460" fill="#123f2c"/><rect x="0" y="0" width="610" height="1340" fill="#1f7a52"/><g fill="none" stroke="#f4fbf6" stroke-width="5"><rect x="2.5" y="2.5" width="605" height="1335"/><line x1="46" y1="0" x2="46" y2="1340"/><line x1="564" y1="0" x2="564" y2="1340"/><line x1="0" y1="76" x2="610" y2="76"/><line x1="0" y1="1264" x2="610" y2="1264"/><line x1="0" y1="472" x2="610" y2="472"/><line x1="0" y1="868" x2="610" y2="868"/><line x1="305" y1="0" x2="305" y2="472"/><line x1="305" y1="868" x2="305" y2="1340"/></g><line x1="-30" y1="670" x2="640" y2="670" stroke="rgba(0,0,0,.35)" stroke-width="10"/></svg>
-    <div class="gpool"></div><div class="gnet"></div>
-  </div></div><div class="glamp"></div><div class="gvig"></div>
+  <!-- 배경 사진 원본: https://unsplash.com/photos/AILEpOyczIk (Unsplash License, 녹색 톤 보정·흐림 처리) --><div class="gbg" aria-hidden="true"></div>
   
   <form class="gcard" id="gateForm" autocomplete="off">
     <div class="ghead">
