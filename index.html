@@ -123,6 +123,23 @@ form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10p
 .ro .chip,.ro .qh{cursor:default}
 @media(max-height:480px){header{padding-top:6px}h1{font-size:20px}.half{gap:4px}.slot,.chip{height:32px;font-size:14px}.qh{height:36px}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}.ghost{transition:none!important}}
+/* 반응형 레이아웃: PC·태블릿은 코트 2+2+1로 화면 높이에 맞추고, 폰은 코트를 세로 한 줄로 */
+main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+.courts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:max(560px,calc((100dvh - 310px) / 3 * 4.4 + 50px));margin-inline:auto}
+.court:nth-child(5){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+.pitch{container-type:inline-size}
+.half{gap:3cqi;padding:3cqi 6cqi}
+.half .chip,.half .slot{height:max(28px,12cqi)}
+.half .chip{font-size:clamp(12px,4.6cqi,24px);padding:0 1.5cqi;border-radius:max(8px,2cqi)}
+.half .chip.l2{font-size:clamp(11px,3.8cqi,20px)}.half .chip.l3{font-size:clamp(10px,3cqi,16px)}
+.chip{white-space:nowrap}
+.chip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center}
+@media (max-width:900px) and (orientation:portrait){main{grid-template-columns:minmax(0,1fr)}.courts{max-width:none}}
+@media (max-width:700px),(max-height:500px){
+  .courts{grid-template-columns:minmax(0,1fr);max-width:calc(64dvh * 2.2)}
+  .court:nth-child(5){grid-column:auto;justify-self:stretch;width:auto}
+}
+@media (max-width:700px) and (orientation:portrait){.courts{max-width:none}}
 </style>
 </head>
 <body>
