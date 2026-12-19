@@ -40,6 +40,17 @@ const ops = {
     members(b, to).forEach((id, i) => Object.assign(b.players[id], { loc: 'u', ord: t + i }));
     qm.slice(0, CAP).forEach((id, i) => Object.assign(b.players[id], { loc: to, ord: t + 10 + i }));
   },
+  swapPos(b, { a, b: c }) {
+    const A = b.players[a], C = b.players[c];
+    if (!A || !C) return 'gone';
+    if (A.loc !== C.loc || A.loc[0] !== 'c') return 'bad';
+    [A.ord, C.ord] = [C.ord, A.ord];
+  },
+  clear(b, { court }) {
+    if (!/^c[1-5]$/.test(court)) return 'bad';
+    const t = Date.now();
+    members(b, court).forEach((id, i) => Object.assign(b.players[id], { loc: 'u', ord: t + i }));
+  },
 };
 
 export async function POST(req) {

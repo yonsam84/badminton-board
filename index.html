@@ -109,6 +109,15 @@ form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10p
 .abtn:not(:disabled):hover{border-color:var(--ink)}.abtn:disabled{opacity:.35;cursor:default}
 .abtn.court{background:var(--court);color:#fff;border-color:var(--court)}.abtn.court small{color:rgba(255,255,255,.85)}
 @media(max-height:480px){.abtn{min-height:44px}.act{gap:8px;padding:12px}}
+.slot.open{cursor:pointer}.slot.open:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.chip.sel{outline:3px solid var(--hi);outline-offset:1px}
+.pick{grid-template-rows:auto auto minmax(0,1fr) auto;max-height:94vh;overflow:hidden}
+.pick input{height:42px}
+.plist{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;align-content:start;min-height:80px;padding:2px}
+.pi{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center;align-content:center;line-height:1.15;cursor:pointer;padding:4px 2px}
+.pi small{font-weight:700;font-size:11px;color:var(--mute)}
+.pi[aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}.pi[aria-pressed=true] small{color:rgba(255,255,255,.85)}
+.pi:disabled{opacity:.35;cursor:default}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 .ro .chip,.ro .qh{cursor:default}
@@ -173,8 +182,12 @@ form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10p
       <h3>대기열을 코트로 보내기</h3>
       <div class="flow"><p>대기열 4명이 다 차면 <b class="tag">대기 1</b> 이름표가 초록색으로 바뀌어요</p><p>초록 이름표를 원하는 코트로 끌어다 놓기</p><p>대기열 4명이 코트로 들어가고, 코트에 있던 사람은 미배정으로 돌아가요</p></div>
       <p class="note">초록 이름표를 톡 눌러 보낼 코트를 골라도 돼요. 4명이 안 찬 대기열(회색 이름표)은 코트에 들어갈 수 없어요.</p>
+      <h3>코트에 바로 넣기</h3>
+      <p>코트의 <b>빈자리</b>를 누르면 코트 밖에 있는 사람(대기열, 미배정) 목록이 가나다순으로 떠요. 빈자리 수만큼 골라서 한 번에 넣을 수 있어요. 대기열에서 고른 사람은 그 대기열에서 빠져요.</p>
+      <h3>편 바꾸기</h3>
+      <p>코트 안에서 이름 하나를 누르고(노란 테두리), 같은 코트의 다른 이름을 누르면 두 사람 자리가 바뀌어요. 왼쪽 두 명과 오른쪽 두 명이 한 편이에요. 같은 이름을 한 번 더 누르면 이동 메뉴가 떠요.</p>
       <h3>게임이 끝나면</h3>
-      <p>다음 대기열을 그 코트로 끌면 자동으로 교체돼요. 다음 팀이 없으면 코트에 있는 이름표를 미배정으로 하나씩 끌어내면 돼요.</p>
+      <p>코트 이름 오른쪽의 <b>비우기</b>를 누르면 코트 인원이 모두 미배정으로 돌아가요. 다음 대기열을 그 코트로 끌어도 자동으로 교체돼요.</p>
       <h3>사람 추가, 수정, 삭제</h3>
       <ul>
         <li><b>추가</b>: 미배정 칸 입력창에 이름을 쓰고 추가를 눌러요. 쉼표로 여러 명을 한 번에 넣을 수 있어요. 새 사람은 미배정으로 들어가요.</li>
@@ -197,6 +210,14 @@ form.add input{flex:1;height:44px;border:1px solid var(--line);border-radius:10p
     <div class="alab" id="aQLab">대기열로 보내기</div><div class="agrid" id="aQueues"></div>
     <div class="row" id="aRow"><button class="btn ghostb" id="aUnas" type="button">미배정으로</button><button class="btn ghostb" id="aEdit" type="button">이름 수정·삭제</button></div>
     <button class="btn" id="aClose" type="button">닫기</button>
+  </div>
+</div>
+<div class="ovl" id="pickOvl">
+  <div class="sheet act pick" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="ah"><h2 id="pTitle"></h2><span class="stat" id="pSub"></span></div>
+    <input id="pFind" placeholder="이름 찾기" aria-label="이름 찾기" autocomplete="off">
+    <div class="plist" id="pList"></div>
+    <div class="row"><button class="btn ghostb" id="pCancel" type="button">닫기</button><button class="btn" id="pOk" type="button" disabled>넣기</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -228,7 +249,9 @@ const COURT_SVG=`<svg viewBox="0 0 1340 610" preserveAspectRatio="none" aria-hid
 <line x1="0" y1="305" x2="472" y2="305"/><line x1="868" y1="305" x2="1340" y2="305"/></g>
 <line x1="670" y1="0" x2="670" y2="610" stroke="#fff" stroke-width="9" stroke-dasharray="2 10"/></svg>`;
 
-const chip=p=>{const L=[...p.name].length;return `<div class="chip${L>6?' l3':L>4?' l2':''}" data-pid="${esc(p.id)}" tabindex="0"><span>${esc(p.name)}</span></div>`};
+const byName=(a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})||(a.id<b.id?-1:1);
+let sel=null; // 코트 안에서 자리 바꾸기용으로 먼저 고른 사람
+const chip=p=>{const L=[...p.name].length;return `<div class="chip${L>6?' l3':L>4?' l2':''}${sel===p.id?' sel':''}" data-pid="${esc(p.id)}" tabindex="0"><span>${esc(p.name)}</span></div>`};
 
 function render(){
   if(drag&&drag.started){dirty=true;return}
@@ -236,11 +259,10 @@ function render(){
   let h='';
   for(let i=1;i<=NC;i++){
     const ps=list('c'+i),n=ps.length;
-    const slots=[0,1,2,3].map(k=>ps[k]?chip(ps[k]):'<div class="slot"></div>');
+    const slots=[0,1,2,3].map(k=>ps[k]?chip(ps[k]):`<div class="slot open" data-slot="c${i}" role="button" tabindex="0" aria-label="코트 ${i}에 사람 넣기"></div>`);
     const extra=ps.slice(4).map(chip).join('');
     h+=`<div class="court" data-zone="c${i}">
-      <div class="ch"><h2>코트 ${i}</h2><span class="cnt ${n>CAP?'bad':n===CAP?'full':''}">${n}/${CAP}${n>CAP?' 정원 초과':''}</span>
-</div>
+      <div class="ch"><h2>코트 ${i}</h2><span class="cnt ${n>CAP?'bad':n===CAP?'full':''}">${n}/${CAP}${n>CAP?' 정원 초과':''}</span>${n?`<button class="end" type="button" data-clear="c${i}">비우기</button>`:''}</div>
       <div class="pitch">${COURT_SVG}<div class="half l">${slots[0]}${slots[1]}</div><div class="half r">${slots[2]}${slots[3]}${extra}</div></div></div>`;
   }
   $('courts').innerHTML=h;
@@ -252,12 +274,13 @@ function render(){
       <div class="qs">${[0,1,2,3].map(k=>ps[k]?chip(ps[k]):'<div class="slot"></div>').join('')}${ps.slice(4).map(chip).join('')}</div></div>`;
   }
   $('queues').innerHTML=h;
-  const us=list('u');
+  const us=list('u').sort(byName);
   $('ulist').innerHTML=us.length?us.map(chip).join(''):'<div class="empty-note">미배정 인원이 없어요.</div>';
   $('ucnt').textContent=us.length+'명';
   const inC=[...players.values()].filter(p=>p.loc[0]==='c').length,inQ=[...players.values()].filter(p=>p.loc[0]==='q').length;
   $('stat').textContent=`전체 ${players.size}명 · 코트 ${inC} · 대기 ${inQ} · 미배정 ${us.length}`;
   document.body.classList.toggle('ro',readOnly);
+  if(pick)drawPick();
 }
 
 function setStatus(s){
@@ -391,6 +414,58 @@ $('aEdit').onclick=e=>{e.stopPropagation();const a=act;closeAct();if(a?.pid)open
 $('aClose').onclick=closeAct;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('actOvl').classList.contains('on'))closeAct()});
 
+// ---------- 코트 안 자리 바꾸기: 한 명 누르고 같은 코트의 다른 사람을 누르면 위치 교환 ----------
+function tapChip(pid){
+  const p=players.get(pid);if(!p)return;
+  if(p.loc[0]!=='c'){sel=null;render();return openAct(pid)}
+  if(sel===pid){sel=null;render();return openAct(pid)}
+  const s0=sel&&players.get(sel);
+  if(s0&&s0.loc===p.loc){sel=null;swapPos(s0.id,pid);return}
+  sel=pid;render();toast('같은 코트의 다른 사람을 누르면 자리가 바뀌어요. 한 번 더 누르면 메뉴');
+}
+document.addEventListener('click',e=>{if(sel&&!e.target.closest('.chip,.ovl')){sel=null;render()}});
+
+// ---------- 빈 슬롯 누르기: 코트 밖 사람 중에서 빈자리 수만큼 골라 넣기 ----------
+let pick=null;
+function openPick(court){
+  const free=CAP-list(court).length;if(free<=0)return;
+  pick={court,free,chosen:[]};
+  $('pTitle').textContent=`${locName(court)}에 넣기`;$('pFind').value='';
+  drawPick();$('pickOvl').classList.add('on');
+}
+function drawPick(){
+  if(!pick)return;
+  const free=CAP-list(pick.court).length;pick.free=free;
+  pick.chosen=pick.chosen.filter(id=>{const p=players.get(id);return p&&p.loc[0]!=='c'});
+  const q=$('pFind').value.trim(),full=pick.chosen.length>=free;
+  const cand=[...players.values()].filter(p=>p.loc[0]!=='c'&&(!q||p.name.includes(q))).sort(byName);
+  $('pSub').textContent=`빈자리 ${free} · ${pick.chosen.length}명 선택`;
+  $('pList').innerHTML=cand.length?cand.map(p=>{const on=pick.chosen.includes(p.id);return `<button class="pi" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${esc(p.name)}<small>${locName(p.loc)}</small></button>`}).join(''):'<div class="empty-note">넣을 수 있는 사람이 없어요.</div>';
+  $('pOk').disabled=!pick.chosen.length;$('pOk').textContent=pick.chosen.length?`${pick.chosen.length}명 넣기`:'넣기';
+}
+function closePick(){$('pickOvl').classList.remove('on');pick=null}
+$('pList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]');if(!b||b.disabled||!pick)return;
+  const id=b.dataset.id,i=pick.chosen.indexOf(id);
+  if(i>=0)pick.chosen.splice(i,1);else if(pick.chosen.length<pick.free)pick.chosen.push(id);
+  drawPick();
+});
+$('pFind').addEventListener('input',drawPick);
+$('pCancel').onclick=closePick;
+$('pickOvl').addEventListener('pointerdown',e=>{if(e.target===$('pickOvl'))closePick()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pick)closePick()});
+$('pOk').onclick=()=>{
+  if(!pick||!pick.chosen.length)return;
+  const {court,chosen}=pick;closePick();
+  if(list(court).length+chosen.length>CAP){rejected(court,`${locName(court)} 빈자리가 모자라요`);return}
+  addToCourt(chosen,court);
+};
+$('courts').addEventListener('click',e=>{
+  const sl=e.target.closest('[data-slot]');if(sl){sel=null;return openPick(sl.dataset.slot)}
+  const cb=e.target.closest('[data-clear]');if(cb)return clearCourt(cb.dataset.clear);
+});
+$('courts').addEventListener('keydown',e=>{const sl=e.target.closest?.('[data-slot]');if(sl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPick(sl.dataset.slot)}});
+
 // ---------- 드래그 앤 드롭 (마우스·터치 공통) ----------
 const board=$('board');
 board.addEventListener('pointerdown',e=>{
@@ -436,7 +511,7 @@ function finish(back){
 }
 addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
-  if(!drag.started){const {pid,q}=drag;drag=null;if(pid)openAct(pid);else if(q)openQueueAct(q);return}
+  if(!drag.started){const {pid,q}=drag;drag=null;if(pid)tapChip(pid);else if(q)openQueueAct(q);return}
   const z=zoneAt(e.clientX,e.clientY),to=z?.dataset.zone;
   if(drag.pid){
     const p=players.get(drag.pid);
@@ -459,6 +534,30 @@ async function dropChip(p,to){
   busy++;
   try{await api({op:'move',ids:[p.id],to})}
   catch(e){if(e.code!=='pin'){await refresh();rejected(to,errMsg(e))}}
+  finally{busy--}
+}
+
+async function addToCourt(ids,to){
+  const t=now();ids.forEach((id,i)=>{const p=players.get(id);if(p)players.set(id,{...p,loc:to,ord:t+i})});render();
+  busy++;
+  try{await api({op:'move',ids,to});toast(`${locName(to)}에 ${ids.length}명 넣었어요`)}
+  catch(e){if(e.code!=='pin'){await refresh();rejected(to,errMsg(e))}}
+  finally{busy--}
+}
+async function swapPos(a,b){
+  const A=players.get(a),B=players.get(b);if(!A||!B)return;
+  players.set(a,{...A,ord:B.ord});players.set(b,{...B,ord:A.ord});render();
+  busy++;
+  try{await api({op:'swapPos',a,b})}
+  catch(e){if(e.code!=='pin'){await refresh();toast(errMsg(e))}}
+  finally{busy--}
+}
+async function clearCourt(c){
+  const ids=list(c).map(p=>p.id);if(!ids.length)return;
+  const t=now();ids.forEach((id,i)=>players.set(id,{...players.get(id),loc:'u',ord:t+i}));render();
+  busy++;
+  try{await api({op:'clear',court:c});toast(`${locName(c)}를 비웠어요`)}
+  catch(e){if(e.code!=='pin'){await refresh();toast(errMsg(e))}}
   finally{busy--}
 }
 async function dropQueue(qn,to){
