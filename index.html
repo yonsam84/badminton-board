@@ -162,6 +162,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .tag,.tagd{white-space:nowrap}
 .tagd{background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 8px;font-size:13px}
 .chip.swapover{outline:3px solid var(--hi);outline-offset:2px;transform:scale(1.04)}
+.qs .slot.open{cursor:pointer}.qs .slot.open:hover{border-color:var(--court);background:rgba(47,122,82,.06)}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -246,6 +247,11 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       <ul>
         <li><b>대기열 통째로</b>: 4명이 차서 초록색이 된 <b class="tag">대기 1</b>을 코트로 끌기(또는 톡). 코트에 있던 사람은 미배정으로 가요.</li>
         <li><b>골라서</b>: 코트의 빈자리를 톡 → 대기열·미배정 사람 중에서 빈자리 수만큼 골라 넣기</li>
+      </ul>
+      <h3>대기열에 넣기</h3>
+      <ul>
+        <li>대기열의 빈칸을 톡 → 미배정·다른 대기열 사람 중에서 골라 넣기 (코트에서 게임 중인 사람은 목록에 안 나와요)</li>
+        <li>또는 이름표를 대기열로 끌어다 놓기</li>
       </ul>
       <h3>편 바꾸기</h3>
       <p>코트 안 이름을 <b>같은 코트의 다른 이름 위로 끌어다 놓으면</b> 두 사람 자리가 바뀌어요(노란 테두리가 보일 때 놓기). 왼쪽 2명, 오른쪽 2명이 한 편이에요.</p>
@@ -334,7 +340,7 @@ function render(){
     const ps=list('q'+i),n=ps.length;
     h+=`<div class="queue" data-zone="q${i}">
       <div class="qh ${n?(n<CAP?'part':''):'empty'}" ${n?`data-qdrag="q${i}"`:''}>대기 ${i}<small>${n}/${CAP}</small></div>
-      <div class="qs">${[0,1,2,3].map(k=>ps[k]?chip(ps[k]):'<div class="slot"></div>').join('')}${ps.slice(4).map(chip).join('')}</div></div>`;
+      <div class="qs">${[0,1,2,3].map(k=>ps[k]?chip(ps[k]):`<div class="slot open" data-slot="q${i}" role="button" tabindex="0" aria-label="대기 ${i}에 사람 넣기"></div>`).join('')}${ps.slice(4).map(chip).join('')}</div></div>`;
   }
   $('queues').innerHTML=h;
   const us=list('u').sort(byName);
@@ -507,7 +513,7 @@ function tapChip(pid){
   sel=null;openAct(pid);
 }
 
-// ---------- 빈 슬롯 누르기: 코트 밖 사람 중에서 빈자리 수만큼 골라 넣기 ----------
+// ---------- 빈 슬롯 누르기(코트·대기열): 빈자리 수만큼 골라 넣기 ----------
 let pick=null;
 function openPick(court){
   const free=CAP-list(court).length;if(free<=0)return;
@@ -518,9 +524,11 @@ function openPick(court){
 function drawPick(){
   if(!pick)return;
   const free=CAP-list(pick.court).length;pick.free=free;
-  pick.chosen=pick.chosen.filter(id=>{const p=players.get(id);return p&&p.loc[0]!=='c'});
+  // 후보: 코트에서 게임 중인 사람과 이 대기열에 이미 있는 사람은 제외
+  const okP=p=>p.loc[0]!=='c'&&p.loc!==pick.court;
+  pick.chosen=pick.chosen.filter(id=>{const p=players.get(id);return p&&okP(p)});
   const q=$('pFind').value.trim(),full=pick.chosen.length>=free;
-  const cand=[...players.values()].filter(p=>p.loc[0]!=='c'&&(!q||p.name.includes(q))).sort(byName);
+  const cand=[...players.values()].filter(p=>okP(p)&&(!q||p.name.includes(q))).sort(byName);
   $('pSub').textContent=`빈자리 ${free} · ${pick.chosen.length}명 선택`;
   $('pList').innerHTML=cand.length?cand.map(p=>{const on=pick.chosen.includes(p.id);return `<button class="pi" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${esc(p.name)}<small>${locName(p.loc)}</small></button>`}).join(''):'<div class="empty-note">넣을 수 있는 사람이 없어요.</div>';
   $('pOk').disabled=!pick.chosen.length;$('pOk').textContent=pick.chosen.length?`${pick.chosen.length}명 넣기`:'넣기';
@@ -546,6 +554,8 @@ $('courts').addEventListener('click',e=>{
   const sl=e.target.closest('[data-slot]');if(sl){sel=null;return openPick(sl.dataset.slot)}
   const cb=e.target.closest('[data-clear]');if(cb)return clearCourt(cb.dataset.clear);
 });
+$('queues').addEventListener('click',e=>{const sl=e.target.closest('[data-slot]');if(sl)openPick(sl.dataset.slot)});
+$('queues').addEventListener('keydown',e=>{const sl=e.target.closest?.('[data-slot]');if(sl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPick(sl.dataset.slot)}});
 $('courts').addEventListener('keydown',e=>{const sl=e.target.closest?.('[data-slot]');if(sl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPick(sl.dataset.slot)}});
 
 // ---------- 드래그 앤 드롭 (마우스·터치 공통) ----------
