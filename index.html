@@ -182,7 +182,7 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 .act .ah{row-gap:4px;padding-bottom:2px}
 .alab{margin:6px 0 -6px}
 .agrid{gap:8px}
-#aClose{height:48px;margin-top:4px}
+
 .pick{gap:14px}
 .plist{gap:8px;padding:4px 2px 8px}
 .pi{min-height:52px;gap:2px}
@@ -196,9 +196,19 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 @media (max-height:500px){
   .sheet{padding:16px 18px;gap:12px}
   .act{gap:10px}.alab{margin:2px 0 -4px}
-  .sheet .row .btn,#aClose{height:44px}
+  .sheet .row .btn{height:44px}
   .gh{padding:12px 18px}.gb{padding:4px 18px 20px}.gb h3{margin:18px 0 6px}
 }
+/* 모달 머리줄 공통: 제목 왼쪽, 동작·✕ 오른쪽 위 */
+.mh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mh>h2,.mh>.ah{min-width:0;padding-top:6px}
+.mact{display:flex;align-items:center;gap:8px;flex:none}
+.mact .end{margin-left:0;height:40px;padding:0 14px;font-size:14px}
+.xbtn{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.xbtn:hover,.xbtn:active{background:var(--bg)}
+.gh .xbtn{margin:-4px -10px -4px 0}
+.xbtn:focus{outline:none}.xbtn:focus-visible{background:var(--bg);box-shadow:0 0 0 3px var(--hi)}
+#aRow .btn{flex:1}
 /* 대기열·미배정 상자가 스크롤 영역 높이에 눌려 이름표가 상자 밖으로 넘치지 않게 */
 .side{grid-auto-rows:max-content}
 .side>.box{min-height:min-content}
@@ -241,12 +251,11 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 
 <div class="ovl" id="addOvl">
   <form class="sheet" id="addForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-    <h2 id="addTitle">이름 추가</h2>
+    <div class="mh"><h2 id="addTitle">이름 추가</h2><button class="xbtn" id="addCancel" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <div class="note">쉼표로 여러 명을 한 번에 넣을 수 있어요. 새 사람은 미배정으로 들어가요.</div>
     <input id="addName" maxlength="300" placeholder="예: 홍길동, 김철수" aria-label="추가할 이름">
     <div class="addnote" id="addNote" aria-live="polite"></div>
     <div class="row">
-      <button class="btn ghostb" id="addCancel" type="button">닫기</button>
       <button class="btn" type="submit">추가</button>
     </div>
   </form>
@@ -254,19 +263,18 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 
 <div class="ovl" id="ovl">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-    <h2 id="eTitle">이름 수정</h2>
+    <div class="mh"><h2 id="eTitle">이름 수정</h2><button class="xbtn" id="eCancel" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <div class="stat" id="eWhere"></div>
     <input id="eName" maxlength="12" aria-label="이름">
     <div class="row">
       <button class="btn del" id="eDel" type="button">삭제</button>
-      <button class="btn ghostb" id="eCancel" type="button">닫기</button>
       <button class="btn" id="eSave" type="button">저장</button>
     </div>
   </div>
 </div>
 <div class="ovl" id="helpOvl">
   <div class="sheet guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
-    <div class="gh"><h2 id="gTitle">사용법</h2><button class="btn ghostb" id="helpClose" type="button" aria-label="닫기">닫기</button></div>
+    <div class="gh"><h2 id="gTitle">사용법</h2><button class="xbtn" id="helpClose" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <div class="gb">
       <div class="map">
         <div class="m1"><b>코트 1~5</b><span>코트마다 4명</span></div>
@@ -296,12 +304,13 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
       <h3>사람 추가·수정·삭제</h3>
       <ul>
         <li><b>추가</b>: 미배정 옆 <b>＋ 이름 추가</b>. 쉼표로 여러 명을 한 번에, 이름은 12자까지</li>
-        <li><b>수정·삭제</b>: 이름표 톡 → 이름 수정·삭제 (삭제는 두 번 눌러야 돼요)</li>
+        <li><b>수정·삭제</b>: 이름표 톡 → 오른쪽 위 <b>이름 수정</b> (삭제는 두 번 눌러야 돼요)</li>
       </ul>
       <h3>함께 쓰기</h3>
       <ul>
         <li>누가 바꾸든 모든 화면에 바로 반영돼요. 같은 자리에 동시에 넣으면 먼저 넣은 사람만 들어가요.</li>
         <li>위쪽 <b>실시간 공유 중</b> 초록 점이면 정상이에요.</li>
+        <li>창은 오른쪽 위 <b>✕</b>나 창 바깥을 누르면 닫혀요.</li>
         <li>이름표가 떠서 멈추거나 화면이 이상하면 위쪽 <b>화면 새로고침</b>을 눌러요.</li>
       </ul>
     </div>
@@ -309,19 +318,18 @@ main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 </div>
 <div class="ovl" id="actOvl">
   <div class="sheet act" role="dialog" aria-modal="true" aria-labelledby="aTitle">
-    <div class="ah"><h2 id="aTitle"></h2><span class="stat" id="aWhere"></span></div>
+    <div class="mh"><div class="ah"><h2 id="aTitle"></h2><span class="stat" id="aWhere"></span></div><div class="mact"><button class="end" id="aEdit" type="button">이름 수정</button><button class="xbtn" id="aClose" type="button" aria-label="닫기" title="닫기">✕</button></div></div>
     <div class="alab" id="aCLab">코트로 보내기</div><div class="agrid" id="aCourts"></div>
     <div class="alab" id="aQLab">대기열로 보내기</div><div class="agrid" id="aQueues"></div>
-    <div class="row" id="aRow"><button class="btn ghostb" id="aUnas" type="button">미배정으로</button><button class="btn ghostb" id="aEdit" type="button">이름 수정·삭제</button></div>
-    <button class="btn" id="aClose" type="button">닫기</button>
+    <div class="row" id="aRow"><button class="btn ghostb" id="aUnas" type="button">미배정으로</button></div>
   </div>
 </div>
 <div class="ovl" id="pickOvl">
   <div class="sheet act pick" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <div class="ah"><h2 id="pTitle"></h2><span class="stat" id="pSub"></span></div>
+    <div class="mh"><div class="ah"><h2 id="pTitle"></h2><span class="stat" id="pSub"></span></div><button class="xbtn" id="pCancel" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <input id="pFind" placeholder="이름 찾기" aria-label="이름 찾기" autocomplete="off">
     <div class="plist" id="pList"></div>
-    <div class="row"><button class="btn ghostb" id="pCancel" type="button">닫기</button><button class="btn" id="pOk" type="button" disabled>넣기</button></div>
+    <div class="row"><button class="btn" id="pOk" type="button" disabled>넣기</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -520,8 +528,8 @@ function openAct(pid){
   $('aCourts').innerHTML=[1,2,3,4,5].map(i=>b('c'+i,'court')).join('');
   $('aQueues').innerHTML=[1,2,3,4,5].map(i=>b('q'+i)).join('');
   $('aCLab').textContent='코트로 보내기';
-  for(const id of ['aQLab','aQueues','aRow'])$(id).hidden=false;
-  $('aUnas').hidden=p.loc==='u';
+  for(const id of ['aQLab','aQueues','aEdit'])$(id).hidden=false;
+  $('aRow').hidden=p.loc==='u';
   showAct();
 }
 function openQueueAct(q){
@@ -530,7 +538,7 @@ function openQueueAct(q){
   $('aTitle').textContent=`대기 ${q[1]}`;$('aWhere').textContent=`${n}/${CAP}명`;
   $('aCLab').textContent=n<CAP?`${CAP}명이 다 차야 코트로 보낼 수 있어요`:'이 대기열을 코트로 보내기 (코트에 있던 인원은 미배정으로)';
   $('aCourts').innerHTML=[1,2,3,4,5].map(i=>{const c=list('c'+i).length;return aBtn('c'+i,n<CAP,c?`${c}명 교체`:'비어 있음','court')}).join('');
-  for(const id of ['aQLab','aQueues','aRow'])$(id).hidden=true;
+  for(const id of ['aQLab','aQueues','aRow','aEdit'])$(id).hidden=true;
   showAct();
 }
 // 탭으로 창을 연 직후, 같은 자리에 따라오는 클릭이 창 안 버튼(닫기 등)을 누르지 않게 막는다
